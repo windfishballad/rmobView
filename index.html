@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rMob live</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark;
+  --bg: #f3f4f1; --card: #fff; --text: #1d2420; --soft: #5d6862; --line: #d8ddd8;
+  --accent: #1f6f54; --onAccent: #fff; --lightSq: #e9e6d6; --darkSq: #7d9a86; --mark: #e3b93a; --white: #b5791a; --black: #3c5fa8; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #161a18; --card: #1f2522; --text: #e6ebe7; --soft: #9ba8a1; --line: #343d38;
+  --accent: #5cc09a; --onAccent: #10201a; --lightSq: #d3d2c2; --darkSq: #6a8874; --white: #e5b25a; --black: #8badf0; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 12px 20px; }
+h1 { font-size: 18px; margin: 0; }
+#info { color: var(--soft); flex: 1; }
+#status { padding: 0 20px; color: var(--accent); font-weight: 600; }
+select, .nav button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.nav button { cursor: pointer; min-width: 40px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+main { display: grid; grid-template-columns: minmax(0, min(calc(100vh - 190px), 58vw)) minmax(320px, 520px); gap: 20px; padding: 8px 20px 20px; }
+#board { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+.light { fill: var(--lightSq); } .dark { fill: var(--darkSq); }
+.mark { fill: var(--mark); opacity: .55; } .check { fill: #d0402f; opacity: .6; }
+#board text { font: 600 .19px system-ui, sans-serif; }
+.onLight { fill: #58705f; } .onDark { fill: #f4f2e6; }
+.player { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--soft); }
+.dot.w { background: #fff; } .dot.b { background: #111; }
+.name { font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.clock { font-size: 20px; padding: 1px 10px; border-radius: 6px; background: var(--card); font-variant-numeric: tabular-nums; }
+.turn .clock { background: var(--accent); color: var(--onAccent); }
+.nav { display: flex; gap: 6px; margin-top: 4px; }
+#live { margin-left: auto; } #live.on { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
+aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.state { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: end; }
+.state b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.state .big b { font-size: 28px; line-height: 1.1; color: var(--accent); }
+.state small, dt { color: var(--soft); font-size: 12.5px; }
+#result { flex-basis: 100%; font-weight: 600; } #result:empty { display: none; }
+.engine h2 { display: flex; justify-content: space-between; font-size: 15px; margin: 0 0 4px; }
+.engine .eval { font-size: 18px; font-variant-numeric: tabular-nums; }
+#engineW .eval { color: var(--white); } #engineB .eval { color: var(--black); }
+dl { display: grid; grid-template-columns: repeat(6, auto); gap: 0 10px; margin: 0; }
+dl div { min-width: 0; } dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pv { margin-top: 6px; font-size: 13.5px; color: var(--soft); height: 2.8em; overflow-y: auto; }
+#graph { display: block; width: 100%; height: 90px; cursor: pointer; }
+#graph * { fill: none; vector-effect: non-scaling-stroke; }
+.zero { stroke: var(--line); } .cursor { stroke: var(--accent); } .lineW { stroke: var(--white); stroke-width: 2; } .lineB { stroke: var(--black); stroke-width: 2; }
+#moves { display: grid; grid-template-columns: 3em 1fr 1fr; align-content: start; height: 190px; overflow-y: auto; }
+#moves .no { color: var(--soft); padding: 2px 0; }
+#moves button { font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+#moves button:hover { background: var(--bg); } #moves .now, #moves .now:hover { background: var(--accent); color: var(--onAccent); }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 8px 12px 20px; } header { padding: 12px; } dl { grid-template-columns: repeat(3, auto); } }
+</style>
+</head>
+<body>
+<div id="pieces" hidden></div>
+<header><h1 id="title">rMob live</h1><span id="info"></span><select id="files" aria-label="Game to watch"><option value="">Newest game</option></select></header>
+<div id="status" role="status"></div>
+<main>
+  <section>
+    <div class="player" id="top"><span class="dot"></span><span class="name"></span><span class="clock"></span></div>
+    <svg id="board" viewBox="0 0 8 8" role="img" aria-label="Chess board"></svg>
+    <div class="player" id="bottom"><span class="dot"></span><span class="name"></span><span class="clock"></span></div>
+    <div class="nav">
+      <button id="first" aria-label="First position">Start</button><button id="prev" aria-label="Previous move">←</button>
+      <button id="next" aria-label="Next move">→</button><button id="flip">Flip</button><button id="live">Live</button>
+    </div>
+  </section>
+  <aside>
+    <div class="card state">
+      <div class="big"><small id="accrualLabel">Accrual</small><b id="accrual">–</b></div>
+      <small id="accrualNote"></small>
+      <div><small>Legal moves</small><b id="mobility">–</b></div>
+      <div><small>Men</small><b id="men">–</b></div>
+      <div><small>50-move count</small><b id="fifty">–</b></div>
+      <div id="result"></div>
+    </div>
+    <div class="card engine" id="engineW"><h2><span class="who"></span><span class="eval"></span></h2>
+      <dl><div><dt>Depth</dt><dd class="depth"></dd></div><div><dt>Time</dt><dd class="time"></dd></div><div><dt>Nodes</dt><dd class="nodes"></dd></div><div><dt>Speed</dt><dd class="speed"></dd></div><div><dt>Syzygy</dt><dd class="syzygy"></dd></div><div><dt>rMob</dt><dd class="rmob"></dd></div></dl><div class="pv" tabindex="0"></div></div>
+    <div class="card engine" id="engineB"><h2><span class="who"></span><span class="eval"></span></h2>
+      <dl><div><dt>Depth</dt><dd class="depth"></dd></div><div><dt>Time</dt><dd class="time"></dd></div><div><dt>Nodes</dt><dd class="nodes"></dd></div><div><dt>Speed</dt><dd class="speed"></dd></div><div><dt>Syzygy</dt><dd class="syzygy"></dd></div><div><dt>rMob</dt><dd class="rmob"></dd></div></dl><div class="pv" tabindex="0"></div></div>
+    <div class="card"><svg id="graph" viewBox="0 0 400 90" preserveAspectRatio="none" role="img" aria-label="Evaluation during the game, from White's side"></svg></div>
+    <div class="card" id="moves"></div>
+  </aside>
+</main>
+<script src="view.js"></script>
+</body>
+</html>
