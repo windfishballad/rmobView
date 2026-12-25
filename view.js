@@ -182,6 +182,9 @@ if (typeof document !== "undefined") (async () => {
     $("mobility").textContent = a.count + (a.check ? " (check)" : "");
     $("men").textContent = pos.board.filter(p => p).length;
     $("fifty").textContent = pos.clock;
+    $("komiBox").hidden = !h.Komi;
+    $("komi").textContent = (h.Komi || "") + (over && h.KomiResult
+      ? { "1-0": " · White wins", "0-1": " · Black wins", "1/2-1/2": " · draw" }[h.KomiResult] || "" : "");
     $("result").textContent = running() ? "" : h.Result + (h.TerminationDetails ? " · " + h.TerminationDetails : "");
   }
   function drawMoves() {
