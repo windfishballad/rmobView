@@ -14,4 +14,13 @@ Then open http://localhost:8000. VS Code forwards the port. Without it, connect 
 - If the game has a `Komi` tag, the komi is shown, and its winner at the end.
 - Stop it with `tmux kill-session -t rmobview`.
 
+## Tablebases
+
+http://localhost:8000/tables shows what the reset mobility tablebases say about a position: the outcome with best play, the result of each move, the best line, and the statistics of each table with its longest positions.
+
+- It needs `librmobprobe.so`: run `make` in `~/rmobProbe`. Another place: `--library FILE`.
+- Folders of the tables: `--tables /tables/rMob:/tables/dto:/tables/xtra`, or the `RMOB_PATH` environment variable. Restart the server after adding tables.
+- A position can be linked: `/tables?fen=FEN&accrual=G12.5` (`-G12.5` if Black has it).
+- `stats.json` is made from the output of rmobTB: `python3 makestats.py LOG... > stats.json`.
+
 `pieces.svg` comes from cutechess (C. Burnett and others, CC BY-SA 3.0).

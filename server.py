@@ -3,11 +3,14 @@
 
 Usage: server.py [-p PORT] [FOLDER]    (default: port 8000, home folder)
 
+Also probes the reset mobility tablebases, on the page /tables.
+
 Every *live*.json file in the folder can be watched. Only this computer can
 connect: use the port forwarding of VS Code or "ssh -L 8000:localhost:8000".
 """
 import argparse
 import json
+import os
 import re
 import threading
 import time
@@ -15,12 +18,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import tables
+
 HERE = Path(__file__).resolve().parent
 PAGES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/view.js": ("view.js", "text/javascript; charset=utf-8"),
+    "/tables": ("tables.html", "text/html; charset=utf-8"),
+    "/tables.js": ("tables.js", "text/javascript; charset=utf-8"),
     "/pieces.svg": ("pieces.svg", "image/svg+xml; charset=utf-8"),
 }
+LIBRARY = HERE.parent / "rmobProbe" / "librmobprobe.so"
+FOLDERS = "/mnt/ssd-0/rMob:/mnt/ssd-1/dto:/mnt/ssd-1/xtra"
 KEYS = ("m", "from", "to", "fen", "book", "d", "sd", "mt", "tl", "s", "n",
         "tb", "rtb", "wv", "rem")
 cache = {}
@@ -86,6 +95,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in PAGES:
             name, kind = PAGES[url.path]
             return self.reply(200, (HERE / name).read_bytes(), kind)
+        if url.path in ("/probe", "/line", "/stats"):
+            return self.tables(url.path, parse_qs(url.query))
         if url.path != "/game":
             return self.reply(404, {"error": "not found"})
 
@@ -104,6 +115,26 @@ class Handler(BaseHTTPRequestHandler):
             answer["have"] = repr(game["mtime"]) + name
         self.reply(200, answer)
 
+    def tables(self, path, query):
+        base = self.server.tables
+        if base is None:
+            return self.reply(200, {"error": self.server.tables_error})
+        if path == "/stats":
+            name = query.get("table", [""])[0]
+            if name in base.stats:
+                return self.reply(200, base.stats[name])
+            return self.reply(200, {"tables": sorted(base.stats, key=tables.table_order)})
+        try:
+            pos = tables.Position.parse(query.get("fen", [""])[0][:200])
+            accrual = int(query.get("accrual", ["0"])[0] or 0)
+            if abs(accrual) > 125:
+                raise tables.BadPosition("The accrual must be from G1 to G62.5")
+        except tables.BadPosition as e:
+            return self.reply(200, {"error": str(e)})
+        except ValueError:
+            return self.reply(200, {"error": "The accrual is not valid"})
+        self.reply(200, base.analyse(pos, accrual) if path == "/probe" else {"moves": base.line(pos, accrual)})
+
     def log_message(self, *args):
         pass
 
@@ -111,11 +142,19 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="Shows live cutechess games")
     parser.add_argument("-p", "--port", type=int, default=8000)
+    parser.add_argument("--tables", default=os.environ.get("RMOB_PATH", FOLDERS), help="folders of the tablebases, separated by ':'")
+    parser.add_argument("--library", type=Path, default=LIBRARY, help="librmobprobe.so, made by rmobProbe")
     parser.add_argument("folder", nargs="?", type=Path, default=Path.home())
     args = parser.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.daemon_threads = True
     server.folder = args.folder
+    server.tables, server.tables_error = None, ""
+    try:
+        server.tables = tables.Tables(args.library, args.tables, HERE / "stats.json")
+    except OSError as e:
+        server.tables_error = f"Tablebases not available: {e}"
+        print(server.tables_error, flush=True)
     print(f"Open http://localhost:{args.port}", flush=True)
     try:
         server.serve_forever()
