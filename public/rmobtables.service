@@ -3,7 +3,7 @@ Description=Reset mobility tablebases web page
 After=network.target local-fs.target
 
 [Service]
-ExecStart=/usr/bin/python3 /opt/rmobtables/server.py --public -p 8001 --library /opt/rmobtables/librmobprobe.so /opt/rmobtables
+ExecStart=/usr/bin/python3 /opt/rmobtables/server.py --public -p 8001 --library /opt/rmobtables/librmobprobe.so --tables /opt/rmobtables/download/rmob:/opt/rmobtables/download/dto:/opt/rmobtables/download/xtra /opt/rmobtables
 Environment=PYTHONDONTWRITEBYTECODE=1
 Restart=always
 RestartSec=5

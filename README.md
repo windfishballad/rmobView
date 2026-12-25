@@ -28,10 +28,9 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 `public/install.sh` puts the tablebase page and the downloads on the internet, without the games:
 
 1. Get a domain name and point it (`A` record) to the address of this computer.
-2. `sudo public/install.sh tables.example.org`
+2. `public/publish.sh` copies the tables to `/mnt/ssd-1/public`, with their checksums. The site only uses this folder, so that tables being generated are not published.
+3. `sudo public/install.sh tables.example.org`
 
-It installs [Caddy](https://caddyserver.com), which handles HTTPS, copies the site to `/opt/rmobtables`, runs it as a system service with its own user, and opens ports 80 and 443. Run it again to update the site or after adding tables. To take it down: `sudo systemctl disable --now caddy rmobtables`.
-
-`public/SHA256SUMS` has the checksums of the tables. Make it again when they change.
+It installs [Caddy](https://caddyserver.com), which handles HTTPS, copies the site to `/opt/rmobtables`, runs it as a system service with its own user, and opens ports 80 and 443. Run it again to update the site. After adding tables, run `public/publish.sh`, then `sudo systemctl restart rmobtables`. To take it down: `sudo systemctl disable --now caddy rmobtables`.
 
 `pieces.svg` comes from cutechess (C. Burnett and others, CC BY-SA 3.0).

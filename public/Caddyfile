@@ -3,9 +3,7 @@ DOMAIN {
 	redir /download /download/
 	handle_path /download/* {
 		root * /opt/rmobtables/download
-		file_server browse {
-			hide generation.start
-		}
+		file_server browse
 	}
 	handle {
 		reverse_proxy 127.0.0.1:8001
