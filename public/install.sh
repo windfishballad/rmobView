@@ -1,20 +1,24 @@
 #!/bin/bash
 # Puts the tablebase page on the internet, on this computer (Ubuntu), or updates it:
 #
-#     sudo public/install.sh tables.example.org
+#     sudo public/install.sh example.org www.example.org
 #
-# The name must already lead to this computer. Caddy gets the HTTPS certificate by itself.
+# One or several names, which must already lead to this computer. Caddy gets the HTTPS certificate by itself.
 # To take the site down: sudo systemctl disable --now caddy rmobtables
 set -euo pipefail
 
-DOMAIN=${1:-}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 LIBRARY=${LIBRARY:-$HERE/../rmobProbe/librmobprobe.so}
 PUBLIC=${PUBLIC:-/mnt/ssd-1/public} # made by publish.sh
 SITE=/opt/rmobtables
 MARK="# Made by rmobView/public/install.sh"
 
-[[ $DOMAIN =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ && $DOMAIN == *.* ]] || { echo "Usage: sudo $0 DOMAIN"; exit 1; }
+[[ $# -gt 0 ]] || { echo "Usage: sudo $0 DOMAIN [DOMAIN...]"; exit 1; }
+for name in "$@"; do
+	[[ $name =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ && $name == *.* ]] || { echo "$name is not a domain name"; exit 1; }
+done
+DOMAINS=$(printf ', %s' "$@")
+DOMAINS=${DOMAINS:2}
 [[ $EUID == 0 ]] || { echo "Run it with sudo"; exit 1; }
 [[ -f $LIBRARY ]] || { echo "$LIBRARY not found: run make in rmobProbe"; exit 1; }
 [[ -f $PUBLIC/SHA256SUMS ]] || { echo "No tables in $PUBLIC: run public/publish.sh first, without sudo"; exit 1; }
@@ -30,7 +34,7 @@ install -m 755 "$LIBRARY" $SITE/librmobprobe.so
 ln -sfn "$PUBLIC" $SITE/download
 
 install -m 644 "$HERE/public/rmobtables.service" /etc/systemd/system/rmobtables.service
-{ echo "$MARK"; sed "s/^DOMAIN /$DOMAIN /" "$HERE/public/Caddyfile"; } > /etc/caddy/Caddyfile
+{ echo "$MARK"; sed "s/^DOMAIN /$DOMAINS /" "$HERE/public/Caddyfile"; } > /etc/caddy/Caddyfile
 
 systemctl daemon-reload
 systemctl enable rmobtables caddy
@@ -39,4 +43,4 @@ if command -v ufw > /dev/null; then
 	ufw allow 80/tcp
 	ufw allow 443/tcp
 fi
-echo "Open https://$DOMAIN (the first certificate can take a minute)"
+echo "Open https://$1 (the first certificate can take a minute)"
