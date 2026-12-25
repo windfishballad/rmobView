@@ -54,6 +54,9 @@ dl div { min-width: 0; } dd { margin: 0; font-variant-numeric: tabular-nums; whi
 #moves { display: grid; grid-template-columns: 3em 1fr 1fr; align-content: start; height: 190px; overflow-y: auto; }
 #moves .no { color: var(--soft); padding: 2px 0; }
 #moves button { font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+#moves .book { color: var(--soft); }
+.bookEnd { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 12.5px; }
+.bookEnd::before, .bookEnd::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 #moves button:hover { background: var(--bg); } #moves .now, #moves .now:hover { background: var(--accent); color: var(--onAccent); }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 8px 12px 20px; } header { padding: 12px; } dl { grid-template-columns: repeat(3, auto); } }
 </style>

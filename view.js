@@ -190,9 +190,10 @@ if (typeof document !== "undefined") (async () => {
   function drawMoves() {
     const list = $("moves");
     list.replaceChildren();
+    const booked = game.moves.findLastIndex(m => m.book) + 1;   // number of plies from the book
     game.moves.forEach((m, i) => {
       const w = byWhite(i), full = +fens[i].split(" ")[5] || Math.floor(i / 2) + 1;
-      if (w || i === 0) {
+      if (w || i === 0 || i === booked) {
         const n = document.createElement("span");
         n.className = "no"; n.textContent = full + ".";
         list.appendChild(n);
@@ -200,8 +201,14 @@ if (typeof document !== "undefined") (async () => {
       }
       const b = document.createElement("button");
       b.textContent = m.m; b.onclick = () => go(i + 1);
-      if (i + 1 === at_) { b.className = "now"; b.setAttribute("aria-current", "true"); }
+      if (i < booked) b.className = "book";
+      if (i + 1 === at_) { b.classList.add("now"); b.setAttribute("aria-current", "true"); }
       list.appendChild(b);
+      if (i + 1 === booked) {
+        const end = document.createElement("div");
+        end.className = "bookEnd"; end.textContent = "End of book";
+        list.appendChild(end);
+      }
     });
     const now = list.querySelector(".now");
     if (now) list.scrollTop += now.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2;
