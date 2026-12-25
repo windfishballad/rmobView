@@ -9,6 +9,7 @@ Every *live*.json file in the folder can be watched. Only this computer can
 connect: use the port forwarding of VS Code or "ssh -L 8000:localhost:8000".
 """
 import argparse
+import ipaddress
 import json
 import os
 import re
@@ -32,6 +33,12 @@ LIBRARY = HERE.parent / "rmobProbe" / "librmobprobe.so"
 FOLDERS = "/mnt/ssd-0/rMob:/mnt/ssd-1/dto:/mnt/ssd-1/xtra"
 KEYS = ("m", "from", "to", "fen", "book", "d", "sd", "mt", "tl", "s", "n",
         "tb", "rtb", "wv", "rem")
+PUBLIC = {"/": PAGES["/tables"], **{k: PAGES[k] for k in ("/tables", "/tables.js", "/pieces.svg")}}
+DOWNLOAD = b'<a href="/download/">Download the tables</a>'
+RATE, BURST = 8, 60           # public site: positions by second for each visitor
+LINE_COST, LINES = 20, 2      # a best line counts as many positions, and only a few are made at the same time
+visitors, lines = {}, {}
+line_slots = threading.BoundedSemaphore(LINES)
 cache = {}
 lock = threading.Lock()
 
@@ -72,6 +79,29 @@ def load(path):
     return None
 
 
+def allowed(visitor, cost):
+    """Whether this visitor of the public site may ask that much now"""
+    now = time.monotonic()
+    with lock:
+        if len(visitors) > 10000:
+            for v in [v for v, (_, t) in visitors.items() if now - t > BURST / RATE]:
+                del visitors[v]
+        left, last = visitors.get(visitor, (BURST, now))
+        left = min(BURST, left + (now - last) * RATE)
+        ok = left >= cost
+        visitors[visitor] = (left - cost if ok else left, now)
+    return ok
+
+
+def visitor_of(address):
+    """IPv6 visitors usually have a whole /64 network"""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address[:50]
+    return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -82,10 +112,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.server.public:
+            return self.public()
+
         # Other web sites must not read the games through the browser
         host = re.sub(r":\d+$", "", self.headers.get("Host", ""))
         if host not in ("localhost", "127.0.0.1"):
@@ -115,6 +150,41 @@ class Handler(BaseHTTPRequestHandler):
             answer["have"] = repr(game["mtime"]) + name
         self.reply(200, answer)
 
+    def public(self):
+        """Only the tablebases. The web server in front gives the address of the visitor"""
+        url = urlsplit(self.path)
+        if url.path in PUBLIC:
+            name, kind = PUBLIC[url.path]
+            page = (HERE / name).read_bytes()
+            if name == "tables.html":
+                page = re.sub(b"<!--link-->.*?<!--/link-->", DOWNLOAD, page)
+            return self.reply(200, page, kind)
+        if url.path not in ("/probe", "/line", "/stats"):
+            return self.reply(404, {"error": "not found"})
+        visitor = visitor_of(self.headers.get("X-Forwarded-For", "").split(",")[-1].strip() or self.client_address[0])
+        if not allowed(visitor, LINE_COST if url.path == "/line" else 1):
+            return self.reply(429, {"error": "Too many requests, wait a few seconds"})
+        self.tables(url.path, parse_qs(url.query))
+
+    def best_line(self, pos, accrual):
+        if not self.server.public:
+            return self.server.tables.line(pos, accrual)
+        key = (pos.fen(), accrual)
+        with lock:
+            if key in lines:
+                return lines[key]
+        if not line_slots.acquire(timeout=20):
+            return None
+        try:
+            found = self.server.tables.line(pos, accrual)
+        finally:
+            line_slots.release()
+        with lock:
+            if len(lines) >= 200:
+                del lines[next(iter(lines))]
+            lines[key] = found
+        return found
+
     def tables(self, path, query):
         base = self.server.tables
         if base is None:
@@ -133,7 +203,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"error": str(e)})
         except ValueError:
             return self.reply(200, {"error": "The accrual is not valid"})
-        self.reply(200, base.analyse(pos, accrual) if path == "/probe" else {"moves": base.line(pos, accrual)})
+        if path == "/probe":
+            return self.reply(200, base.analyse(pos, accrual))
+        moves = self.best_line(pos, accrual)
+        self.reply(200, {"moves": moves} if moves is not None else {"error": "The server is busy, try again"})
 
     def log_message(self, *args):
         pass
@@ -142,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="Shows live cutechess games")
     parser.add_argument("-p", "--port", type=int, default=8000)
+    parser.add_argument("--public", action="store_true", help="only the tablebases, behind the web server of public/install.sh")
     parser.add_argument("--tables", default=os.environ.get("RMOB_PATH", FOLDERS), help="folders of the tablebases, separated by ':'")
     parser.add_argument("--library", type=Path, default=LIBRARY, help="librmobprobe.so, made by rmobProbe")
     parser.add_argument("folder", nargs="?", type=Path, default=Path.home())
@@ -149,6 +223,7 @@ def main():
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.daemon_threads = True
     server.folder = args.folder
+    server.public = args.public
     server.tables, server.tables_error = None, ""
     try:
         server.tables = tables.Tables(args.library, args.tables, HERE / "stats.json")

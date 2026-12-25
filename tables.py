@@ -227,9 +227,11 @@ class Tables:
 
     def analyse(self, pos, accrual):
         """accrual: before this position is reached, from the point of view of the side to play"""
+        men = sum(p != "" for p in pos.board)
+        if men > 8:  # not worth looking for the moves
+            return {"error": f"The tables have up to {self.men} men, and this position has {men}", "moves": []}
         moves = pos.moves()
         check = pos.in_check(pos.white)
-        men = sum(p != "" for p in pos.board)
         if pos.ep:
             accrual = 0  # the last move was a reset
         count = sum(not m[3] for m in moves)  # as in the tables, without en passant

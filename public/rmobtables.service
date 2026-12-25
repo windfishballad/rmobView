@@ -1,0 +1,29 @@
+[Unit]
+Description=Reset mobility tablebases web page
+After=network.target local-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/rmobtables/server.py --public -p 8001 --library /opt/rmobtables/librmobprobe.so /opt/rmobtables
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=always
+RestartSec=5
+# Its own user, which can only read, and only talks to the web server of this computer
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=4G
+CPUQuota=400%
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

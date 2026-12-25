@@ -50,13 +50,14 @@ aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .scroll { max-height: 340px; overflow: auto; margin-top: 8px; }
 table { border-collapse: collapse; width: 100%; } th { text-align: left; font-weight: 500; color: var(--soft); font-size: 13px; position: sticky; top: 0; background: var(--card); }
 td, th { padding: 3px 8px 3px 0; white-space: nowrap; } td.num, th.num { text-align: right; } td button { padding: 1px 8px; }
+footer { padding: 0 20px 20px; color: var(--soft); font-size: 13px; }
 #notice { min-height: 1.4em; color: var(--accent); }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 20px; } header { padding: 12px; } #moves { max-height: none; } }
 </style>
 </head>
 <body>
 <div id="pieces" hidden></div>
-<header><h1>Reset mobility tablebases</h1><a href="/">Live games</a></header>
+<header><h1>Reset mobility tablebases</h1><!--link--><a href="/">Live games</a><!--/link--></header>
 <main>
   <section>
     <svg id="board" viewBox="0 0 8 8" role="img" aria-label="Chess board"></svg>
@@ -85,6 +86,7 @@ td, th { padding: 3px 8px 3px 0; white-space: nowrap; } td.num, th.num { text-al
       <div class="scroll" id="stats"></div></div>
   </aside>
 </main>
+<footer>Tables and generator by windfishballad. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
 <script src="tables.js"></script>
 </body>
 </html>

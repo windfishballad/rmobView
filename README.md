@@ -23,4 +23,15 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 - A position can be linked: `/tables?fen=FEN&accrual=G12.5` (`-G12.5` if Black has it).
 - `stats.json` is made from the output of rmobTB: `python3 makestats.py LOG... > stats.json`.
 
+### Public site
+
+`public/install.sh` puts the tablebase page and the downloads on the internet, without the games:
+
+1. Get a domain name and point it (`A` record) to the address of this computer.
+2. `sudo public/install.sh tables.example.org`
+
+It installs [Caddy](https://caddyserver.com), which handles HTTPS, copies the site to `/opt/rmobtables`, runs it as a system service with its own user, and opens ports 80 and 443. Run it again to update the site or after adding tables. To take it down: `sudo systemctl disable --now caddy rmobtables`.
+
+`public/SHA256SUMS` has the checksums of the tables. Make it again when they change.
+
 `pieces.svg` comes from cutechess (C. Burnett and others, CC BY-SA 3.0).
