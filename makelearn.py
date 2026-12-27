@@ -12,6 +12,7 @@ import tables
 
 # Accruals are from White's side: 3 means that White has secured G3.0, -3 that it has conceded it.
 # One comment for the position, then one for each move. A move with ! is not the best one, it is played to show why.
+# With ... at the end, the line stops there instead of going on to the result.
 LINES = {
     "kings": ("8/8/5k2/8/8/2K5/8/8 w", None, "Kd4 Kg6 Ke4 Kg7 Ke5 Kf7 Kf5", [
         "Bare kings, and it is White's turn. The kings are close enough for White to take the diagonal opposition.",
@@ -111,6 +112,18 @@ LINES = {
         "Taking now would even lose the G5.5 to White. Black steps back.",
         "Now Black must take: any other move lets White force a stalemate.",
         "The knight is gone, and the G1.0 with it. White has 5 legal moves: it concedes only G5.5."]),
+    "shuffle": ("8/8/8/8/8/8/8/k2NK3 w", -1, "Kd2 Ka2 Kc3 Kb1 Kd2! Ka2! Kc3! Kb1! Kd2! Ka2! ...", [
+        "The same position. This time, White tries to take the longest way.",
+        "The same first moves.",
+        "Remember this position: kings on d2 and a2.",
+        "Black has only one good move: anywhere but b1, White would force a stalemate.",
+        "Here White could offer its knight with Nb2, and be done in 3 moves. But it wants the longest way.",
+        "So it steps back instead: 5 moves to go again. Black has only one good move, as Ka1 would let White force a stalemate.",
+        "Kings on d2 and a2: this is the position we had 4 moves ago.",
+        "White does the same again.",
+        "Black still has only this move.",
+        "And White steps back once more.",
+        "The same position for the third time. White can go on like this for ever, and Black can't do anything about it."]),
     "switch": ("8/8/5K2/8/8/kP6/8/8 w", 2.5, "Ke6 Kxb3 Kd5 Kb2 Kd4 Kc2 Kc4", [
         "White has secured G2.5, but will lose its pawn, and the G2.5 with it. The final result will be G5.5 for White: worse for White than what it has now.",
         "White would like to keep its G2.5 for as long as possible. The king also has to come closer for what follows.",
@@ -136,14 +149,16 @@ def make(base, name, fen, accrual, expected, comments):
     pos = tables.Position.parse(fen)
     acc = 0 if accrual is None else int((1 if accrual > 0 else -1) * (127 - 2 * abs(accrual)))
     moves, at, at_acc = [], pos, acc
-    forced = expected.split()
+    stops = expected.endswith(" ...")
+    forced = expected.removesuffix(" ...").split()
     for i in range(max((i + 1 for i, s in enumerate(forced) if s.endswith("!")), default=0)):
         m = next(m for m in base.analyse(at, at_acc)["moves"] if m["san"] == forced[i].rstrip("!"))
         moves.append(m)
         at, at_acc = tables.Position.parse(m["fen"]), m["accrual"]
-    moves += base.line(at, at_acc)
+    if not stops:
+        moves += base.line(at, at_acc)
     sans = [m["san"] for m in moves]
-    if " ".join(sans) != expected.replace("!", "") or len(comments) != len(sans) + 1:
+    if " ".join(sans) != " ".join(forced).replace("!", "") or len(comments) != len(sans) + 1:
         sys.exit(f"{name}: the line is now {' '.join(sans)}")
     plies = []
     for i, comment in enumerate(comments):
@@ -152,14 +167,14 @@ def make(base, name, fen, accrual, expected, comments):
         a = base.analyse(pos, acc)
         now = a["now"] if a["moves"] else a["score"]     # a mate or a stalemate is there as well
         last = i == len(sans)
-        if last and now != a["score"] or not last and now == a["score"] and "!" not in expected:
+        if last and not stops and now != a["score"] or not last and now == a["score"] and "!" not in expected:
             sys.exit(f"{name}: the result is not there at the end, or there before")
         ply = {"fen": pos.fen(), "n": a["mobility"], "check": a["check"], "now": value(now, pos.white),
                "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
                "to": sorted({m["to"] for m in a["moves"]})}
         if i:
             ply.update({k: moves[i - 1][k] for k in ("san", "from")}, dest=moves[i - 1]["to"])
-        if not last:                                      # who wants a change: the one for whom the final result is better than the accrual
+        if not last or stops:                                      # who wants a change: the one for whom the final result is better than the accrual
             ply["hurry"] = "w" if (a["score"] > now) == pos.white else "b"
         plies.append(ply)
     return {"accrual": ("-" if accrual < 0 else "") + f"G{abs(accrual):.1f}" if accrual else "", "plies": plies}

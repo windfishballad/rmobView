@@ -126,7 +126,7 @@
       moves.textContent = (white ? "White" : "Black") + " has " + ply.n + (ply.check ? ", in check" : "");
       accrual.textContent = has(ply.now);
       final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (!ply.in ? ": reached" : " in " + plural(ply.in, "move"));
-      if (hurry) hurry.textContent = done ? "nobody" : ply.hurry === "w" ? "White" : "Black";
+      if (hurry) hurry.textContent = !ply.hurry ? "nobody" : ply.hurry === "w" ? "White" : "Black";
       demo.classList.toggle("done", !ply.in);
       text.textContent = ply.text;
       list.replaceChildren();
