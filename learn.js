@@ -60,6 +60,7 @@
 
   document.querySelectorAll(".demo").forEach(demo => {
     // data-lines="name:label|name:label", data-roles: show who is in a hurry
+    // data-choices="label|name:label@2|...": lines to compare with the first one, and the move where they start to differ
     const tabs = demo.dataset.lines.split("|").map(t => t.split(":")), roles = "roles" in demo.dataset;
     let name = tabs[0][0], at = 0;
     demo.replaceChildren();
@@ -83,6 +84,16 @@
     const hurry = roles ? fact("In a hurry") : null;
     const list = el("div", null, right, "list"), text = el("p", null, right, "text");
     text.setAttribute("aria-live", "polite");
+    const [choiceLabel, ...rest] = (demo.dataset.choices || "").split("|");
+    const choices = rest.map(c => /^(.*):(.*)@(\d+)$/.exec(c).slice(1));
+    const choiceRow = el("div", null, right, "tabs");
+    choiceRow.setAttribute("role", "group");
+    el("span", choiceLabel, choiceRow);
+    const choiceButtons = choices.map(([key, label, start]) => {
+      const b = el("button", label, choiceRow);
+      b.onclick = () => { name = key; go(+start); };
+      return b;
+    });
 
     const buttons = tabs.map(([key, label]) => {
       const b = el("button", label, row);
@@ -94,7 +105,9 @@
       const line = lines[name], plies = line.plies;
       at = Math.max(0, Math.min(to, plies.length - 1));
       const ply = plies[at], white = isWhite(ply.fen), done = at === plies.length - 1;
-      buttons.forEach((b, i) => { const on = tabs[i][0] === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      buttons.forEach((b, i) => { const on = tabs[i][0] === name || (choices.length > 0 && tabs[i][0] === choices[0][0] && choices.some(c => c[0] === name)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      choiceRow.hidden = !choices.some(c => c[0] === name);
+      choiceButtons.forEach((b, i) => { const on = choices[i][0] === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
       drawBoard(board, ply);
       first.disabled = prev.disabled = !at;
       next.disabled = done;

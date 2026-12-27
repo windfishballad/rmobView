@@ -11,7 +11,7 @@ import server
 import tables
 
 # Accruals are from White's side: 3 means that White has secured G3.0, -3 that it has conceded it.
-# One comment for the position, then one for each move.
+# One comment for the position, then one for each move. A move with ! is not the best one, it is played to show why.
 LINES = {
     "mate": ("7k/8/5K2/8/8/8/8/R7 w", None, "Kg6 Kg8 Ra8#", [
         "White has a rook, so it can go all the way: a mate is G0.0, the best result there is.",
@@ -38,13 +38,23 @@ LINES = {
         "Again the only move.",
         "3 legal moves: G3.5. Black can now escape to the middle of the board, but what White has secured stays."]),
     "none": ("8/8/8/8/8/kn1K4/3N4/8 w", None, "Nc4+", [
-        "Nothing has been secured yet. What can White force?",
+        "No accrual from earlier moves: White only concedes the G12.5 of its own 12 legal moves. What can it force?",
         "Check, and Black has only 3 legal moves: G3.0. That is the best White can get."]),
     "three": ("8/8/8/8/8/kn1K4/3N4/8 w", -3, "Kc3 Nxd2 Kxd2", [
         "Same position, but Black has already secured G3.0 earlier. Nc4+ would only equal that, and Black would keep its G3.0. White needs something better, or a reset.",
-        "White attacks the knight. If Black declines the trade, White gets G2.5 or better, which beats Black's G3.0.",
+        "White attacks the knight. If Black declines the trade, White gets G2.5 or better, which beats Black's G3.0: see Ka4 and Nc5.",
         "So Black trades. A capture is a reset: its G3.0 is gone.",
         "Bare kings, and Black has 5 legal moves: White ends up with G5.5."]),
+    "three-Ka4": ("8/8/8/8/8/kn1K4/3N4/8 w", -3, "Kc3 Ka4! Nxb3", [
+        "Same position, but Black has already secured G3.0 earlier.",
+        "White attacks the knight. What if Black declines the trade?",
+        "Black protects its knight, but it stays where White can take it.",
+        "The white king protects the knight, so Black can't take back. Only a3 and b5 are left: G2.5 for White."]),
+    "three-Nc5": ("8/8/8/8/8/kn1K4/3N4/8 w", -3, "Kc3 Nc5! Nb1+", [
+        "Same position, but Black has already secured G3.0 earlier.",
+        "White attacks the knight. What if Black declines the trade?",
+        "The knight runs away and keeps the G3.0. But the black king is now alone at the edge.",
+        "Check, and only a2 and a4 are left: G2.0 for White, which beats Black's G3.0."]),
     "two": ("8/8/8/8/8/kn1K4/3N4/8 w", -2, "Nxb3 Kxb3", [
         "Now Black has secured G2.0. Kc3 is no longer good enough: Black could decline the trade and keep its G2.0, as White can't beat that by force.",
         "White must reset at once, even though Black is the one who profits.",
@@ -64,8 +74,8 @@ LINES = {
     "switch": ("8/8/5K2/8/8/kP6/8/8 w", 2.5, "Ke6 Kxb3 Kd5 Kb2 Kd4 Kc2 Kc4", [
         "White has secured G2.5, but will lose its pawn, and the G2.5 with it. The final result will be G5.5 for White: worse for White than what it has now.",
         "White would like to keep its G2.5 for as long as possible. The king also has to come closer for what follows.",
-        "Black is the one in a hurry: it takes at once. Reset!",
-        "Now everything is reversed. With the pawn gone, White has nothing: G5.5 is what it wants, as soon as possible.",
+        "Black is the one in a hurry: it takes at once. This is a reset: the G2.5 is gone, and White, with 8 legal moves, now concedes G8.5.",
+        "Now everything is reversed. G5.5 is better for White than the G8.5 it had just conceded, so White wants it as soon as possible.",
         "Black now delays. It could already have allowed G5.5 with Kb4.",
         "White follows.",
         "Black has run out of ways to delay.",
@@ -85,9 +95,15 @@ def value(score, white):
 def make(base, name, fen, accrual, expected, comments):
     pos = tables.Position.parse(fen)
     acc = 0 if accrual is None else int((1 if accrual > 0 else -1) * (127 - 2 * abs(accrual)))
-    moves = base.line(pos, acc)
+    moves, at, at_acc = [], pos, acc
+    forced = expected.split()
+    for i in range(max((i + 1 for i, s in enumerate(forced) if s.endswith("!")), default=0)):
+        m = next(m for m in base.analyse(at, at_acc)["moves"] if m["san"] == forced[i].rstrip("!"))
+        moves.append(m)
+        at, at_acc = tables.Position.parse(m["fen"]), m["accrual"]
+    moves += base.line(at, at_acc)
     sans = [m["san"] for m in moves]
-    if " ".join(sans) != expected or len(comments) != len(sans) + 1:
+    if " ".join(sans) != expected.replace("!", "") or len(comments) != len(sans) + 1:
         sys.exit(f"{name}: the line is now {' '.join(sans)}")
     plies = []
     for i, comment in enumerate(comments):
