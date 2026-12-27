@@ -29,7 +29,7 @@ if [[ -f /etc/caddy/Caddyfile ]] && ! grep -qF "$MARK" /etc/caddy/Caddyfile; the
 fi
 
 install -d -m 755 $SITE
-install -m 644 "$HERE"/{server.py,tables.py,tables.html,tables.js,pieces.svg,stats.json} $SITE/
+install -m 644 "$HERE"/{server.py,tables.py,tables.html,tables.js,learn.html,learn.js,learn.json,pieces.svg,stats.json} $SITE/
 install -m 755 "$LIBRARY" $SITE/librmobprobe.so
 ln -sfn "$PUBLIC" $SITE/download
 

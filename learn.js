@@ -1,0 +1,129 @@
+"use strict";
+(async () => {
+  const SVG = "http://www.w3.org/2000/svg";
+  const el = (name, text, parent, cls) => {
+    const e = document.createElement(name);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const svg = (name, attrs, parent) => {
+    const e = document.createElementNS(SVG, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const squareOf = n => n.charCodeAt(0) - 97 + 8 * (+n[1] - 1);    // a1 = 0
+  const plural = (n, what) => n + " " + what + (n === 1 ? "" : "s");
+  const isWhite = fen => fen.split(" ")[1] === "w";
+  const readBoard = fen => {
+    const b = Array(64).fill("");
+    fen.split(" ")[0].split("/").forEach((row, y) => {
+      let x = 0;
+      for (const c of row) if (c >= "1" && c <= "8") x += +c; else b[(7 - y) * 8 + x++] = c;
+    });
+    return b;
+  };
+  const gText = v => "G" + v[1].toFixed(1);
+  const has = v => !v ? "nothing yet" : (v[0] > 0 ? "White" : "Black") + " has " + gText(v);
+
+  let lines;
+  try {
+    const [pieces, data] = await Promise.all([fetch("pieces.svg"), fetch("learn.json")]);
+    document.getElementById("pieces").innerHTML = await pieces.text();
+    lines = await data.json();
+  } catch (e) {
+    for (const d of document.querySelectorAll(".demo")) d.textContent = "The board could not be loaded. Reload the page to try again.";
+    return;
+  }
+
+  function drawBoard(board, ply) {
+    const b = readBoard(ply.fen), white = isWhite(ply.fen);
+    const king = ply.check ? b.indexOf(white ? "K" : "k") : -1;
+    const marks = ply.from ? [squareOf(ply.from), squareOf(ply.dest)] : [];
+    const dots = ply.n <= 8 ? ply.to.map(squareOf) : [];           // more would only hide the board
+    board.replaceChildren();
+    for (let s = 0; s < 64; s++) {
+      const x = s & 7, y = 7 - (s >> 3), dark = !(((s >> 3) + s) & 1), box = { x, y, width: 1, height: 1 };
+      svg("rect", { ...box, class: dark ? "dark" : "light" }, board);
+      if (marks.includes(s)) svg("rect", { ...box, class: "mark" }, board);
+      if (s === king) svg("rect", { ...box, class: "check" }, board);
+      const text = dark ? "onDark" : "onLight";
+      if (y === 7) svg("text", { x: x + 0.95, y: 7.95, class: text, "text-anchor": "end" }, board).textContent = "abcdefgh"[x];
+      if (x === 0) svg("text", { x: 0.05, y: y + 0.21, class: text }, board).textContent = 8 - y;
+      if (b[s]) svg("use", { ...box, href: "#" + (b[s] < "a" ? "w" : "b") + b[s].toUpperCase() }, board);
+      if (dots.includes(s)) svg("circle", { cx: x + 0.5, cy: y + 0.5, r: b[s] ? 0.44 : 0.15, class: b[s] ? "ringTo" : "dotTo" }, board);
+    }
+    board.setAttribute("aria-label", "Chess board, " + (white ? "White" : "Black") + " to play: " + ply.fen.split(" ")[0]);
+  }
+
+  document.querySelectorAll(".demo").forEach(demo => {
+    // data-lines="name:label|name:label", data-roles: show who is in a hurry
+    const tabs = demo.dataset.lines.split("|").map(t => t.split(":")), roles = "roles" in demo.dataset;
+    let name = tabs[0][0], at = 0;
+    demo.replaceChildren();
+    const row = el("div", null, demo, "tabs");
+    row.hidden = tabs.length < 2;
+    row.setAttribute("role", "group");
+    const left = el("div", null, demo, "left"), right = el("div", null, demo, "right");
+    const board = svg("svg", { viewBox: "0 0 8 8", role: "img" }, left);
+    const nav = el("div", null, left, "nav");
+    const button = (text, label, to) => {
+      const b = el("button", text, nav);
+      b.setAttribute("aria-label", label);
+      b.onclick = () => go(to());
+      return b;
+    };
+    const first = button("Start", "First position", () => 0), prev = button("←", "Previous move", () => at - 1), next = button("→", "Next move", () => at + 1);
+    const open = el("a", "Open in the tablebase", nav);
+    const facts = el("dl", null, right);
+    const fact = label => { const d = el("div", null, facts); el("dt", label, d); return el("dd", null, d); };
+    const moves = fact("Legal moves"), accrual = fact("Accrual"), final = fact("With best play");
+    const hurry = roles ? fact("In a hurry") : null;
+    const list = el("div", null, right, "list"), text = el("p", null, right, "text");
+    text.setAttribute("aria-live", "polite");
+
+    const buttons = tabs.map(([key, label]) => {
+      const b = el("button", label, row);
+      b.onclick = () => { name = key; go(0); };
+      return b;
+    });
+
+    function go(to) {
+      const line = lines[name], plies = line.plies;
+      at = Math.max(0, Math.min(to, plies.length - 1));
+      const ply = plies[at], white = isWhite(ply.fen), done = at === plies.length - 1;
+      buttons.forEach((b, i) => { const on = tabs[i][0] === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      drawBoard(board, ply);
+      first.disabled = prev.disabled = !at;
+      next.disabled = done;
+      open.href = "/tables?fen=" + encodeURIComponent(plies[0].fen) + (line.accrual ? "&accrual=" + line.accrual : "");
+      moves.textContent = (white ? "White" : "Black") + " has " + ply.n + (ply.check ? ", in check" : "");
+      accrual.textContent = has(ply.now);
+      final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (done ? ": reached" : " in " + plural(ply.in, "move"));
+      if (hurry) hurry.textContent = done ? "nobody" : ply.hurry === "w" ? "White" : "Black";
+      demo.classList.toggle("done", done);
+      text.textContent = ply.text;
+      list.replaceChildren();
+      const start = isWhite(plies[0].fen) ? 0 : 1;
+      plies.forEach((p, i) => {
+        if (!i) return;
+        const half = i - 1 + start;
+        if (half % 2 === 0 || i === 1) el("span", half / 2 + 1 + (half % 2 ? "…" : "."), list);
+        const b = el("button", p.san, list, i === at ? "now" : "");
+        if (i === at) b.setAttribute("aria-current", "true");
+        b.onclick = () => { go(i); list.querySelector(".now").focus(); };
+      });
+    }
+    demo.addEventListener("keydown", e => {
+      const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: Infinity }[e.key];
+      if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      const inList = list.contains(document.activeElement);
+      go(to);
+      if (inList || document.activeElement === document.body) (list.querySelector(".now") || next).focus();
+    });
+    go(0);
+  });
+})();

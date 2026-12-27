@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Makes learn.json, the lines shown on the page /learn, from the tables: python3 makelearn.py > learn.json
+
+The comments are written for a given line. It stops if the tables don't give that line any more.
+"""
+import json
+import os
+import sys
+
+import server
+import tables
+
+# Accruals are from White's side: 3 means that White has secured G3.0, -3 that it has conceded it.
+# One comment for the position, then one for each move.
+LINES = {
+    "mate": ("7k/8/5K2/8/8/8/8/R7 w", None, "Kg6 Kg8 Ra8#", [
+        "White has a rook, so it can go all the way: a mate is G0.0, the best result there is.",
+        "Black has a single legal move left and is not in check: that is G1.5.",
+        "Black had no choice.",
+        "Mate: no legal move, in check. G0.0."]),
+    "stalemate": ("7k/8/5K2/8/8/8/1B6/8 w", None, "Kg6+ Kg8 Bg7", [
+        "A bishop alone can't mate. But a stalemate is worth almost as much, and White can force one here.",
+        "Discovered check. Black has one legal move and is in check: G1.0. White has already secured that, and can do better.",
+        "The only move.",
+        "Stalemate: no legal move, not in check. G0.5."]),
+    "bishop": ("1k5B/8/8/4K3/8/8/8/8 w", None, "Kd6 Kb7 Bd4 Ka6 Kc6", [
+        "Same material, but here Black can avoid the stalemate. White plays for the next best thing.",
+        "The king comes closer. Black has 4 legal moves: G4.5.",
+        "The only move: anywhere else, White would force a stalemate.",
+        "The bishop takes away a7 and b6.",
+        "Again the only move which avoids a stalemate.",
+        "Only a5 is left: G1.5. White can never do better by force, so this is the result."]),
+    "knight": ("5N2/1k6/4K3/8/8/8/8/8 w", None, "Kd5 Kb6 Ne6 Kb5 Nc5", [
+        "A knight controls fewer squares. From most positions, the best it can force is G3.5.",
+        "The king comes closer: 7 legal moves, G7.5.",
+        "The only move: anywhere else, White would force G1.5.",
+        "5 legal moves: G5.5.",
+        "Again the only move.",
+        "3 legal moves: G3.5. Black can now escape to the middle of the board, but what White has secured stays."]),
+    "none": ("8/8/8/8/8/kn1K4/3N4/8 w", None, "Nc4+", [
+        "Nothing has been secured yet. What can White force?",
+        "Check, and Black has only 3 legal moves: G3.0. That is the best White can get."]),
+    "three": ("8/8/8/8/8/kn1K4/3N4/8 w", -3, "Kc3 Nxd2 Kxd2", [
+        "Same position, but Black has already secured G3.0 earlier. Nc4+ would only equal that, and Black would keep its G3.0. White needs something better, or a reset.",
+        "White attacks the knight. If Black declines the trade, White gets G2.5 or better, which beats Black's G3.0.",
+        "So Black trades. A capture is a reset: its G3.0 is gone.",
+        "Bare kings, and Black has 5 legal moves: White ends up with G5.5."]),
+    "two": ("8/8/8/8/8/kn1K4/3N4/8 w", -2, "Nxb3 Kxb3", [
+        "Now Black has secured G2.0. Kc3 is no longer good enough: Black could decline the trade and keep its G2.0, as White can't beat that by force.",
+        "White must reset at once, even though Black is the one who profits.",
+        "Bare kings, and White has 5 legal moves: it concedes G5.5. That is much better than conceding G2.0."]),
+    "sacrifice": ("8/8/8/8/8/8/8/k2NK3 w", -1, "Kd2 Ka2 Kc3 Kb1 Nb2 Kc1 Kd3 Kb1 Kd2 Kxb2", [
+        "White has conceded G1.0, and the knight can't force anything better than that. The way out is to have it captured, as a capture is a reset.",
+        "White starts to squeeze the black king.",
+        "Black delays. After Kb1 it would have to capture sooner.",
+        "Black has only one good move left.",
+        "Anywhere else, White would force a stalemate.",
+        "The knight is still protected by the king.",
+        "Once more the only move which avoids a stalemate.",
+        "The king steps away: White now offers its knight.",
+        "Taking now would even lose the G5.5 to White. Black steps back.",
+        "Now Black must take: any other move lets White force a stalemate.",
+        "The knight is gone, and the G1.0 with it. White has 5 legal moves: it concedes only G5.5."]),
+    "switch": ("8/8/5K2/8/8/kP6/8/8 w", 2.5, "Ke6 Kxb3 Kd5 Kb2 Kd4 Kc2 Kc4", [
+        "White has secured G2.5, but will lose its pawn, and the G2.5 with it. The final result will be G5.5 for White: worse for White than what it has now.",
+        "White would like to keep its G2.5 for as long as possible. The king also has to come closer for what follows.",
+        "Black is the one in a hurry: it takes at once. Reset!",
+        "Now everything is reversed. With the pawn gone, White has nothing: G5.5 is what it wants, as soon as possible.",
+        "Black now delays. It could already have allowed G5.5 with Kb4.",
+        "White follows.",
+        "Black has run out of ways to delay.",
+        "5 legal moves: G5.5. The result is on the board, and the game ends."]),
+}
+
+
+def g_of(score):
+    return (127 - abs(score)) / 2
+
+
+def value(score, white):
+    """From White's side, as [1 or -1, G], or None"""
+    return [1 if (score > 0) == white else -1, g_of(score)] if score else None
+
+
+def make(base, name, fen, accrual, expected, comments):
+    pos = tables.Position.parse(fen)
+    acc = 0 if accrual is None else int((1 if accrual > 0 else -1) * (127 - 2 * abs(accrual)))
+    moves = base.line(pos, acc)
+    sans = [m["san"] for m in moves]
+    if " ".join(sans) != expected or len(comments) != len(sans) + 1:
+        sys.exit(f"{name}: the line is now {' '.join(sans)}")
+    plies = []
+    for i, comment in enumerate(comments):
+        if i:
+            pos, acc = tables.Position.parse(moves[i - 1]["fen"]), moves[i - 1]["accrual"]
+        a = base.analyse(pos, acc)
+        now = a["now"] if a["moves"] else a["score"]     # a mate or a stalemate is there as well
+        last = i == len(sans)
+        if last != (now == a["score"]):
+            sys.exit(f"{name}: the result is not there at the end, or there before")
+        ply = {"fen": pos.fen(), "n": a["mobility"], "check": a["check"], "now": value(now, pos.white),
+               "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
+               "to": sorted({m["to"] for m in a["moves"]})}
+        if i:
+            ply.update({k: moves[i - 1][k] for k in ("san", "from")}, dest=moves[i - 1]["to"])
+        if not last:                                      # who wants a change: the one for whom the final result is better than the accrual
+            ply["hurry"] = "w" if (a["score"] > now) == pos.white else "b"
+        plies.append(ply)
+    return {"accrual": ("-" if accrual < 0 else "") + f"G{abs(accrual):.1f}" if accrual else "", "plies": plies}
+
+
+if __name__ == "__main__":
+    base = tables.Tables(server.LIBRARY, os.environ.get("RMOB_PATH", server.FOLDERS), server.HERE / "stats.json")
+    print(json.dumps({k: make(base, k, *v) for k, v in LINES.items()}, separators=(",", ":")))

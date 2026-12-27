@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset mobility explained</title>
+<meta name="description" content="What reset mobility is in chess, with lines to play through, and how its tablebases are made.">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark;
+  --bg: #f3f4f1; --card: #fff; --text: #1d2420; --soft: #5d6862; --line: #d8ddd8;
+  --accent: #1f6f54; --onAccent: #fff; --lightSq: #e9e6d6; --darkSq: #7d9a86; --mark: #e3b93a; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #161a18; --card: #1f2522; --text: #e6ebe7; --soft: #9ba8a1; --line: #343d38;
+  --accent: #5cc09a; --onAccent: #10201a; --lightSq: #d3d2c2; --darkSq: #6a8874; } }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 12px 20px; }
+header b { font-size: 18px; flex: 1; }
+main { max-width: 860px; margin: 0 auto; padding: 12px 20px 40px; }
+h1 { font-size: 32px; line-height: 1.15; margin: 12px 0 16px; }
+h2 { font-size: 25px; line-height: 1.2; margin: 52px 0 12px; }
+h3 { font-size: 18px; margin: 32px 0 8px; }
+p, ul { margin: 0 0 14px; max-width: 70ch; } li { margin: 4px 0; }
+.demo { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 14px 20px; margin: 18px 0 24px; padding: 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 200px; }
+.demo button { font: inherit; font-size: 15px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.demo button:disabled { opacity: .45; cursor: default; }
+.demo button.on { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
+.tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.demo svg { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+.light { fill: var(--lightSq); } .dark { fill: var(--darkSq); } .mark { fill: var(--mark); opacity: .55; } .check { fill: #d0402f; opacity: .6; }
+.dotTo { fill: #14513c; opacity: .7; } .ringTo { fill: none; stroke: #14513c; stroke-width: .08; opacity: .7; }
+.demo text { font: 600 .19px system-ui, sans-serif; } .onLight { fill: #58705f; } .onDark { fill: #f4f2e6; }
+.nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; } .nav a { margin-left: auto; font-size: 14px; }
+.right { display: flex; flex-direction: column; gap: 12px; }
+dl { margin: 0; } dl div { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+dt { color: var(--soft); flex: 0 0 8em; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+.done dl div:nth-child(3) dd { color: var(--accent); font-weight: 650; }
+.list { display: flex; flex-wrap: wrap; gap: 2px; align-items: baseline; } .list span { color: var(--soft); padding: 0 1px 0 6px; }
+.demo .list button { border: 0; background: none; padding: 2px 7px; } .demo .list .now { background: var(--accent); color: var(--onAccent); }
+.text { margin: 0; }
+.scroll { overflow-x: auto; margin: 0 0 18px; } table { border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-weight: 600; color: var(--soft); } td, th { padding: 6px 22px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rule { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; max-width: none; }
+footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 48px; }
+@media (max-width: 680px) { header { padding: 12px 16px; } main { padding: 4px 16px 32px; } h1 { font-size: 28px; } .demo { grid-template-columns: minmax(0, 1fr); padding: 12px; } .demo button { min-height: 40px; } }
+</style>
+</head>
+<body>
+<div id="pieces" hidden></div>
+<header><b>Reset mobility</b><a href="/tables">Tablebases</a></header>
+<main>
+<h1>Reset mobility explained</h1>
+<p>Between strong engines, most chess games end in a draw. Reset mobility gives both sides something to play for when nobody can mate: <strong>leave your opponent with as few legal moves as possible.</strong> It was created by Aloril of the TCEC, the Top Chess Engine Championship, whose <a href="https://wiki.chessdom.org/R-Mobility">wiki</a> has the full rules.</p>
+
+<h2>1. The concept</h2>
+<p>Count the legal moves of the side to play. With <em>n</em> moves, it concedes <strong>G<em>n</em>.0</strong> if it is in check and <strong>G<em>n</em>.5</strong> if it is not. Lower is better for the opponent, so mate and stalemate are simply the best end of the scale:</p>
+<div class="scroll"><table>
+<tr><th>Legal moves</th><th>In check</th><th>Not in check</th></tr>
+<tr><td>0</td><td>G0.0, mate</td><td>G0.5, stalemate</td></tr>
+<tr><td>1</td><td>G1.0</td><td>G1.5</td></tr>
+<tr><td>2</td><td>G2.0</td><td>G2.5</td></tr>
+<tr><td>…</td><td>…</td><td>…</td></tr>
+</table></div>
+<ul>
+<li>The <strong>accrual</strong> is the best G that either side has obtained so far. If nobody improves on it, it is the result of the game.</li>
+<li>A capture or a pawn move is a <strong>reset</strong>: the accrual is wiped out, and both sides start again from nothing.</li>
+</ul>
+
+<h3>What White can force with three men</h3>
+<p>The dots show the legal moves of the side to play, when there are 8 or fewer. White tries to make them disappear, and Black tries to keep them.</p>
+<div class="demo" data-lines="mate:Rook, G0.0|stalemate:Bishop, G0.5|bishop:Bishop, G1.5|knight:Knight, G3.5"></div>
+
+<h3>The same position can have several results</h3>
+<p>The accrual is part of the position. What one side already has changes what the other one must play for. Here is one position with White to play, and three different pasts:</p>
+<div class="demo" data-lines="none:No accrual|three:Black has G3.0|two:Black has G2.0"></div>
+<p>The result goes from G3.0 for White, to G5.5 for White, to G5.5 for Black. The best move is different each time, although the board is the same.</p>
+
+<h2>2. The tablebases</h2>
+<p>A tablebase stores the result of every position with a few men, so that a program can play them perfectly. They are made backwards: start from the final positions, and work back to the ones which lead to them.</p>
+
+<h3>Mates and stalemates are the easy part</h3>
+<p>A mate is a mate, whatever happened before. So one value for each position is enough: find the mates, then the positions which can reach them in one move, then in two, until nothing changes. Then do the same with stalemates.</p>
+
+<h3>From G1.0, the past matters</h3>
+<p>For every other result, the value of a position depends on the accrual it is reached with, and that depends on the moves before. One pass with one value for each position can't work. So the solver goes through the possible accruals one by one, from the best, G1.0, to the worst. For each of them, it:</p>
+<ul>
+<li>gives <strong>two provisional values</strong> to each unsolved position: its result if the side to play has already conceded this accrual, and its result if it has already secured it;</li>
+<li>updates these values from the positions one move later, again and again, until nothing changes;</li>
+<li>writes down the values which are different from those of the previous accrual: this is the extra data, the <code>.xtra</code> files;</li>
+<li>settles the positions whose own legal moves concede exactly this G. An accrual worse than that makes no difference to them, so they are solved for good.</li>
+</ul>
+<p>This needs more memory. For mates alone, a score and a distance take 3 bytes for each position. This solver uses 13: two scores and two distances, one for each side of the accrual, the G conceded by the position itself, the best result available through a reset, and some bookkeeping.</p>
+
+<h3>What an engine needs</h3>
+<p><strong>To reach a position,</strong> one value is enough. An engine which searches a game with more men gets to the tables by a capture or a promotion. That is a reset, so there is no accrual, and the best result from there is all it needs. If the game were adjudicated at that point, nothing else would have to be stored.</p>
+<p><strong>To play on from there,</strong> it isn't. The accrual builds up with each move, and as we saw, it can change both the result and the best move. The engine needs the result for every accrual better than what the position itself concedes. A worse one is replaced at once by the position's own G, so it never matters. For the position above, where White has 12 legal moves and concedes G12.5:</p>
+<div class="scroll"><table>
+<tr><th>Accrual</th><th>Result</th></tr>
+<tr><td>None, or G3.5 or worse for either side</td><td>White gets G3.0</td></tr>
+<tr><td>Black has G2.5 or G3.0</td><td>White gets G5.5</td></tr>
+<tr><td>Black has G1.0 to G2.0</td><td>Black gets G5.5</td></tr>
+<tr><td>White has G3.0 or better</td><td>White keeps what it has</td></tr>
+</table></div>
+<p>Only the changes are stored, but they still take the most space. For all the tables up to 5 men:</p>
+<div class="scroll"><table>
+<tr><th>File</th><th>Content</th><th>Size</th></tr>
+<tr><td><code>.rmob</code></td><td>Result without an accrual</td><td>3.0 GB</td></tr>
+<tr><td><code>.dto</code></td><td>Distance to that result</td><td>8.7 GB</td></tr>
+<tr><td><code>.xtra</code></td><td>Results and distances which change with the accrual</td><td>12.8 GB</td></tr>
+</table></div>
+
+<h3>Why the obvious distance doesn't work</h3>
+<p>Knowing the result is not enough to get there: an engine could go round in circles in a winning position. It also needs a distance, which gets shorter with each good move. With mates, this is simple: the winner takes the shortest way, and the loser the longest.</p>
+<p>The obvious extension is to look at who gets the final G: that side takes the shortest way, the other one the longest. It fails here. White has a king and a knight, and we suppose that it has already conceded G1.0. (It can't really happen with these three men, but it keeps the example small.)</p>
+<div class="demo" data-lines="sacrifice:Sacrifice" data-roles></div>
+<p>The final result is G5.5 for Black, so White would be the one to take the longest way. But White can always put off the sacrifice by one more move, and Black can't prevent it. The longest way never ends, so there is no distance. Worse, a White which delays forever never gets its G5.5: it stays with the G1.0 it has conceded.</p>
+<p>In fact White is the one in a hurry. If nothing happens, the accrual stands, so whoever is unhappy with it has to act:</p>
+<p class="rule"><strong>The side for which the final result is better than the current accrual takes the shortest way. The other side takes the longest.</strong> Both only choose among the moves which keep the best result.</p>
+
+<h3>The roles can switch at a reset</h3>
+<p>A reset wipes out the accrual, so the side in a hurry before it may be the one which delays after it. Watch who is in a hurry when the pawn falls:</p>
+<div class="demo" data-lines="switch:Switch" data-roles></div>
+<p>The final result is the same all along: G5.5 for White. Before the capture it is worse for White than its G2.5, so White delays. After the capture White has nothing, and G5.5 is a goal. The distance counts the moves of the side which gets the final result, here 4 white moves, over the whole line.</p>
+
+<h3>When the game ends</h3>
+<p>This also tells when to stop: <strong>the game ends as soon as the accrual is equal to the final result.</strong> The distance is then 0. Playing on would not change the result, and as the accrual is neither better nor worse than the final result, nobody has a reason to hurry or to delay. The moves would have no meaning.</p>
+
+<p style="margin-top:32px"><a href="/tables">Try your own positions in the tablebases</a></p>
+<footer>Tables and generator by <a href="https://github.com/windfishballad/rmobTB">windfishballad</a>. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
+</main>
+<script src="learn.js"></script>
+</body>
+</html>

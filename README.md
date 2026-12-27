@@ -23,9 +23,13 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 - A position can be linked: `/tables?fen=FEN&accrual=G12.5` (`-G12.5` if Black has it).
 - `stats.json` is made from the output of rmobTB: `python3 makestats.py LOG... > stats.json`.
 
+### Explanations
+
+http://localhost:8000/learn explains reset mobility and how the tables are made, with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for.
+
 ### Public site
 
-`public/install.sh` puts the tablebase page and the downloads on the internet, without the games:
+`public/install.sh` puts the tablebase page, the explanations and the downloads on the internet, without the games:
 
 1. Get a domain name and point it (`A` record) to the address of this computer.
 2. `public/publish.sh` copies the tables to `/mnt/ssd-1/public`, with their checksums. The site only uses this folder, so that tables being generated are not published.

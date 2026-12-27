@@ -27,13 +27,16 @@ PAGES = {
     "/view.js": ("view.js", "text/javascript; charset=utf-8"),
     "/tables": ("tables.html", "text/html; charset=utf-8"),
     "/tables.js": ("tables.js", "text/javascript; charset=utf-8"),
+    "/learn": ("learn.html", "text/html; charset=utf-8"),
+    "/learn.js": ("learn.js", "text/javascript; charset=utf-8"),
+    "/learn.json": ("learn.json", "application/json"),
     "/pieces.svg": ("pieces.svg", "image/svg+xml; charset=utf-8"),
 }
 LIBRARY = HERE.parent / "rmobProbe" / "librmobprobe.so"
 FOLDERS = "/mnt/ssd-0/rMob:/mnt/ssd-1/dto:/mnt/ssd-1/xtra"
 KEYS = ("m", "from", "to", "fen", "book", "d", "sd", "mt", "tl", "s", "n",
         "tb", "rtb", "wv", "rem")
-PUBLIC = {"/": PAGES["/tables"], **{k: PAGES[k] for k in ("/tables", "/tables.js", "/pieces.svg")}}
+PUBLIC = {"/": PAGES["/tables"], **{k: PAGES[k] for k in ("/tables", "/tables.js", "/learn", "/learn.js", "/learn.json", "/pieces.svg")}}
 DOWNLOAD = b'<a href="/download/">Download the tables</a>'
 RATE, BURST = 8, 60           # public site: positions by second for each visitor
 LINE_COST, LINES = 20, 2      # a best line counts as many positions, and only a few are made at the same time
