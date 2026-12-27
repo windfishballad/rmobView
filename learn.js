@@ -58,6 +58,17 @@
     board.setAttribute("aria-label", "Chess board, " + (white ? "White" : "Black") + " to play: " + ply.fen.split(" ")[0]);
   }
 
+  // Boards without moves: data-fen, and data-marks for the squares to show ("e*" is the whole file)
+  document.querySelectorAll("svg.still").forEach(board => {
+    const marks = (board.dataset.marks || "").split(" ").filter(Boolean).flatMap(m => m[1] === "*" ? [..."12345678"].map(r => m[0] + r) : [m]);
+    drawBoard(board, { fen: board.dataset.fen, n: 99 });
+    for (const m of marks) {
+      const s = squareOf(m);
+      board.insertBefore(svg("rect", { x: s & 7, y: 7 - (s >> 3), width: 1, height: 1, class: "mark" }), board.querySelector("use"));
+    }
+    board.setAttribute("aria-label", board.dataset.label);
+  });
+
   document.querySelectorAll(".demo").forEach(demo => {
     // data-lines="name:label|name:label", data-roles: show who is in a hurry
     // data-choices="label|name:label@2|...": lines to compare with the first one, and the move where they start to differ

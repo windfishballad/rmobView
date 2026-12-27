@@ -32,10 +32,12 @@ p, ul { margin: 0 0 14px; max-width: 70ch; } li { margin: 4px 0; }
 .demo button.on { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
 .tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .tabs span { color: var(--soft); flex-basis: 100%; font-size: 15px; }
-.demo svg { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+.demo svg, .still { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 20px 28px; margin: 18px 0 22px; } figure { margin: 0; } figcaption { font-size: 14px; color: var(--soft); margin-top: 6px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
 .light { fill: var(--lightSq); } .dark { fill: var(--darkSq); } .mark { fill: var(--mark); opacity: .55; } .check { fill: #d0402f; opacity: .6; }
 .dotTo { fill: #14513c; opacity: .7; } .ringTo { fill: none; stroke: #14513c; stroke-width: .08; opacity: .7; }
-.demo text { font: 600 .19px system-ui, sans-serif; } .onLight { fill: #58705f; } .onDark { fill: #f4f2e6; }
+.demo text, .still text { font: 600 .19px system-ui, sans-serif; } .onLight { fill: #58705f; } .onDark { fill: #f4f2e6; }
 .nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; } .nav a { margin-left: auto; font-size: 14px; }
 .right { display: flex; flex-direction: column; gap: 12px; }
 dl { margin: 0; } dl div { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
@@ -130,6 +132,55 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 
 <h3>When the game ends</h3>
 <p>This also tells when to stop: <strong>the game ends as soon as the accrual is equal to the final result.</strong> The distance is then 0. Playing on would not change the result, and as the accrual is neither better nor worse than the final result, nobody has a reason to hurry or to delay. The moves would have no meaning.</p>
+
+<h2>Appendix: the index</h2>
+<p>The tables don't contain the positions themselves. Each position has a number, its index, which says where its value is. So every position must have its own number, with as few unused numbers as possible, and it must be possible to go back from the number to the position.</p>
+<p>The source calls this one the <em>slow index</em>, because going back takes divisions. It is the one of the files. While solving, a faster one is used, where each man takes a whole number of bits, but it needs 43% more numbers.</p>
+
+<h3>1. Remove the symmetries</h3>
+<ul>
+<li><strong>Colours.</strong> There is one table for KRvKN, and none for KNvKR: the colours are swapped if needed. When both sides have the same men, as in KRvKR, only the positions with White to play are stored.</li>
+<li><strong>Mirror images.</strong> Without pawns, a position can be turned or mirrored in 8 ways without changing its value, so the white king can always be brought to one of 10 squares. Pawns have a direction, so only the left-right mirror is left, and the king has 32 squares.</li>
+</ul>
+<div class="pair">
+<figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="8/8/8/8/8/8/8/8 w" data-marks="e1 f1 g1 h1 e2 f2 g2 e3 f3 e4" data-label="The 10 squares of the white king without pawns: e1, f1, g1, h1, e2, f2, g2, e3, f3, e4"></svg><figcaption>White king without pawns: 10 squares</figcaption></figure>
+<figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="8/8/8/8/8/8/8/8 w" data-marks="e* f* g* h*" data-label="The 32 squares of the white king with pawns: files e to h"></svg><figcaption>White king with pawns: 32 squares</figcaption></figure>
+</div>
+<p>If the white king is on the long diagonal from h1 to a8, the mirror along this diagonal leaves it there, so the next man decides: the black king must be on or above the diagonal. If it is on it too, the lead piece (see below) decides, then the other men. When going back from a number, the few mirror images which are left are recognised and skipped. So each position is counted exactly once.</p>
+
+<h3>2. Number the kings and a lead piece together</h3>
+<p>The two kings and one more piece are numbered with a list of all their possible placements. This lead piece must be the only one of its kind, and is preferably one of the side to play: first a queen, then a knight, a rook, a bishop. The list leaves out what can never happen:</p>
+<ul>
+<li>kings next to each other;</li>
+<li>a check which no other man could block, from a knight or from a piece next to the king. The side to play can't already be giving check.</li>
+</ul>
+
+<h3>3. Add the other men</h3>
+<p>The pawns come next, then the remaining pieces. Each kind is placed on the squares which are still free. Identical pieces are numbered as a group: two knights on 62 free squares make 62 × 61 / 2 = 1,891 pairs, not 3,782.</p>
+<p>Pawns only have the 48 squares of ranks 2 to 7. How many of these are free depends on how many of the first men stand there, so the tables with pawns are first divided by this number.</p>
+
+<h3>Example</h3>
+<div class="pair">
+<figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="8/2K5/8/8/4k3/1R6/8/6n1 w" data-label="White king c7, rook b3; black king e4, knight g1"></svg><figcaption>KRvKN, White to play</figcaption></figure>
+<figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="1n6/8/6R1/3k4/8/8/5K2/8 w" data-marks="f2" data-label="White king f2, rook g6; black king d5, knight b8"></svg><figcaption>Turned by 180°: the white king is now on f2, one of the 10 squares</figcaption></figure>
+</div>
+<div class="scroll"><table>
+<tr><th>Men</th><th>Possible</th><th>Here (from 0)</th></tr>
+<tr><td>Kings and rook</td><td class="num">26,484</td><td class="num">15,728</td></tr>
+<tr><td>Knight, on the 61 other squares</td><td class="num">61</td><td class="num">54</td></tr>
+</table></div>
+<p>The index is 15,728 + 26,484 × 54 = <strong>1,445,864</strong>, out of 26,484 × 61 = 1,615,524 numbers for White to play. To go back, divide by 26,484: the remainder gives the kings and the rook, and the quotient the knight.</p>
+<p>Some numbers are still unused, for instance when White is already giving a check which could have been blocked. For all the tables up to 5 men, 85% of the 30.8 billion numbers are real positions.</p>
+
+<h3>Compared with Syzygy</h3>
+<p>The number of positions is a good check, as Syzygy publishes <a href="https://syzygy-tables.info/stats">its own statistics</a>. They are the same for every table up to 5 men where all the men of a side are different. With identical pieces, Syzygy's numbers are higher:</p>
+<div class="scroll"><table>
+<tr><th>Black to play</th><th>Here</th><th>Syzygy statistics</th></tr>
+<tr><td>KBNvK</td><td class="num">1,707,888</td><td class="num">1,707,888</td></tr>
+<tr><td>KNNvK</td><td class="num">854,238</td><td class="num">1,707,888</td></tr>
+</table></div>
+<p>Syzygy's statistics count two identical pieces in both orders, as if they were different, so they give twice as many positions, and six times as many with three identical pieces. (Slightly less without pawns, as some positions are their own mirror image once the two pieces are exchanged.) This only concerns the statistics: like here, the Syzygy files store identical pieces once.</p>
+<p>The index itself is a little more compact here, thanks to the lead piece. For the kings and a third piece without pawns, Syzygy uses 31,332 numbers, as it doesn't leave out neighbouring kings and impossible checks. Here there are 25,098 to 28,056, depending on the piece.</p>
 
 <p style="margin-top:32px"><a href="/tables">Try your own positions in the tablebases</a></p>
 <footer>Tables and generator by <a href="https://github.com/windfishballad/rmobTB">windfishballad</a>. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
