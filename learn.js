@@ -125,9 +125,9 @@
       open.href = "/tables?fen=" + encodeURIComponent(plies[0].fen) + (line.accrual ? "&accrual=" + line.accrual : "");
       moves.textContent = (white ? "White" : "Black") + " has " + ply.n + (ply.check ? ", in check" : "");
       accrual.textContent = has(ply.now);
-      final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (done ? ": reached" : " in " + plural(ply.in, "move"));
+      final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (!ply.in ? ": reached" : " in " + plural(ply.in, "move"));
       if (hurry) hurry.textContent = done ? "nobody" : ply.hurry === "w" ? "White" : "Black";
-      demo.classList.toggle("done", done);
+      demo.classList.toggle("done", !ply.in);
       text.textContent = ply.text;
       list.replaceChildren();
       const start = isWhite(plies[0].fen) ? 0 : 1;

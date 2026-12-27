@@ -13,6 +13,46 @@ import tables
 # Accruals are from White's side: 3 means that White has secured G3.0, -3 that it has conceded it.
 # One comment for the position, then one for each move. A move with ! is not the best one, it is played to show why.
 LINES = {
+    "kings": ("8/8/5k2/8/8/2K5/8/8 w", None, "Kd4 Kg6 Ke4 Kg7 Ke5 Kf7 Kf5", [
+        "Bare kings, and it is White's turn. The kings are close enough for White to take the diagonal opposition.",
+        "Diagonal opposition: the kings are on the same diagonal, with one square between them, and Black has to move.",
+        "Whatever Black plays, White can keep the opposition or face the black king.",
+        "Diagonal opposition again.",
+        "Black goes back, but the edge is near.",
+        "And again. Now a move to the edge would cost Black even more.",
+        "Black has to let the kings face each other.",
+        "The kings face each other: White takes 3 squares away, and Black has 5 legal moves. G5.5."]),
+    "apart": ("8/5k2/8/8/8/2K5/8/8 w", None, "Kd3! Ke7! Kc3! Kf7!", [
+        "One step further apart. White has 8 legal moves, so it concedes G8.5, and nobody can do better by force: this is already the result.",
+        "White keeps its distance. Coming closer with Kc4 or Kd4 would be a mistake.",
+        "Black has to be just as careful, and keeps its distance too.",
+        "And so on.",
+        "The same position again. Black also had 8 legal moves each time, but that only equals the G8.5 which White conceded first."]),
+    "apart-w": ("8/5k2/8/8/8/2K5/8/8 w", None, "Kd4! Kf6 Kc4 Ke6 Kb4 Kd6 Kb3 Kd5 Kb2 Kd4 Kc2 Kc4", [
+        "What if White comes closer?",
+        "A mistake: now Black is the one who can take the diagonal opposition.",
+        "Diagonal opposition, and White has to move.",
+        "White gives way.",
+        "Black keeps the opposition.",
+        "White gives way again.",
+        "The opposition once more.",
+        "White is getting near the edge.",
+        "Black follows.",
+        "Going to the a-file would be even worse.",
+        "The last diagonal opposition.",
+        "White has to let the kings face each other.",
+        "White has 5 legal moves: Black gets G5.5 instead of G8.5."]),
+    "apart-b": ("8/5k2/8/8/8/2K5/8/8 w", None, "Kd3! Kf6! Kd4 Kg6 Ke4 Kg7 Ke5 Kf7 Kf5", [
+        "What if Black comes closer?",
+        "White keeps its distance.",
+        "A mistake: Black had to keep its distance too, with Ke7 or Kg7.",
+        "White takes the diagonal opposition.",
+        "From here, it is the same as with the kings close to each other.",
+        "The opposition again.",
+        "Black goes back.",
+        "And again.",
+        "Black has to let the kings face each other.",
+        "Black has 5 legal moves: White gets G5.5, although it was about to concede G8.5."]),
     "mate": ("7k/8/5K2/8/8/8/8/R7 w", None, "Kg6 Kg8 Ra8#", [
         "White has a rook, so it can go all the way: a mate is G0.0, the best result there is.",
         "Black has a single legal move left and is not in check: that is G1.5.",
@@ -112,7 +152,7 @@ def make(base, name, fen, accrual, expected, comments):
         a = base.analyse(pos, acc)
         now = a["now"] if a["moves"] else a["score"]     # a mate or a stalemate is there as well
         last = i == len(sans)
-        if last != (now == a["score"]):
+        if last and now != a["score"] or not last and now == a["score"] and "!" not in expected:
             sys.exit(f"{name}: the result is not there at the end, or there before")
         ply = {"fen": pos.fen(), "n": a["mobility"], "check": a["check"], "now": value(now, pos.white),
                "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
