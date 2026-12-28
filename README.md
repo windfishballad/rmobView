@@ -1,18 +1,12 @@
 # rmobView
 
-Shows cutechess games running on this server in a web browser: board, clocks, moves, evaluations, tablebase hits and the reset mobility accrual.
+The reset mobility tablebases in a web browser, how they are made, and the public site which shows them. The viewer of live games is another project, rmobLive.
 
 Start it (it goes on if the SSH connection is lost):
 
     tmux new-session -d -s rmobview 'cd ~/rmobView && python3 server.py'
 
-Then open http://localhost:8000. VS Code forwards the port. Without it, connect with `ssh -L 8000:localhost:8000 user@server`.
-
-- It shows all the `*live*.json` files of the home folder, so give each match its own `-livepgnout` name containing `live`. Another folder: `python3 server.py FOLDER`. Another port: `-p PORT`.
-- Keys: left and right arrows, Home, End, and `f` to flip the board.
-- The accrual is written from White's side, like the `RmobScore` tag.
-- If the game has a `Komi` tag, the komi is shown, and its winner at the end.
-- Stop it with `tmux kill-session -t rmobview`.
+Then open http://localhost:8000. VS Code forwards the port. Without it, connect with `ssh -L 8000:localhost:8000 user@server`. Another port: `-p PORT`. Stop it with `tmux kill-session -t rmobview`.
 
 ## Tablebases
 
@@ -29,7 +23,7 @@ http://localhost:8000/learn explains reset mobility and how the tables are made,
 
 ### Public site
 
-`public/install.sh` puts the tablebase page, the explanations and the downloads on the internet, without the games:
+`public/install.sh` puts the tablebase page, the explanations and the downloads on the internet:
 
 1. Get a domain name and point it (`A` record) to the address of this computer.
 2. `public/publish.sh` copies the tables to `/mnt/ssd-1/public`, with their checksums. The site only uses this folder, so that tables being generated are not published.
