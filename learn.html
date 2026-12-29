@@ -138,7 +138,39 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 
 <p style="margin-top:32px"><a href="/tables">Try your own positions in the tablebases</a></p>
 
-<h2>Appendix: the index</h2>
+<h2>Appendix A: what an extra piece is worth</h2>
+<p>To rate games, a result has to be turned into points. The side which secures G gets <strong>0.5 + 0.5 × 2<sup>−2G</sup></strong>, and its opponent the rest: 1 for a mate (G0.0), 0.75 for a stalemate (G0.5), 0.625 for G1.0, and close to a draw from G4.0 on.</p>
+<p>These tables show what the side with more material gets with best play. It is White, it has the move, and there is no prior accrual. Only the most common results are listed, with the share of the positions which lead to them. The average is over all the positions, including the ones where White can take a piece at once.</p>
+<h3>An extra bishop</h3>
+<div class="scroll"><table>
+<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
+<tr><td>KBvK</td><td>G1.5: 96%<br>G0.5: 4%</td><td>0.5625<br>0.75</td><td class="num">0.570</td></tr>
+<tr><td>KBBvK</td><td>G0.5: 51%<br>G0.0: 49%</td><td>0.75<br>1</td><td class="num">0.873</td></tr>
+<tr><td>KBBvKB</td><td>G1.5: 34%<br>G0.0: 16%<br>G0.5: 14%</td><td>0.5625<br>1<br>0.75</td><td class="num">0.638</td></tr>
+<tr><td>KBNvKN</td><td>G1.5: 64%<br>G0.0: 32%</td><td>0.5625<br>1</td><td class="num">0.705</td></tr>
+<tr><td>KRBvKR</td><td>G1.0: 54%<br>G0.0: 41%</td><td>0.625<br>1</td><td class="num">0.778</td></tr>
+<tr><td>KQBvKQ</td><td>G0.0: 56%<br>G1.5: 33%</td><td>1<br>0.5625</td><td class="num">0.809</td></tr>
+</table></div>
+<h3>An extra knight</h3>
+<div class="scroll"><table>
+<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
+<tr><td>KNvK</td><td>G3.5: 86%<br>G1.5: 7%</td><td>0.5039<br>0.5625</td><td class="num">0.512</td></tr>
+<tr><td>KNNvK</td><td>G0.5: 99%</td><td>0.75</td><td class="num">0.749</td></tr>
+<tr><td>KNNvKN</td><td>G3.0: 67%<br>G0.5: 22%</td><td>0.5078<br>0.75</td><td class="num">0.565</td></tr>
+<tr><td>KBNvKB</td><td>G1.5: 31%<br>G4.0: 27%<br>G0.0: 26%</td><td>0.5625<br>0.5020<br>1</td><td class="num">0.653</td></tr>
+<tr><td>KRNvKR</td><td>G2.0: 48%<br>G0.0: 37%</td><td>0.5313<br>1</td><td class="num">0.710</td></tr>
+<tr><td>KQNvKQ</td><td>G0.0: 50%<br>G2.0: 27%</td><td>1<br>0.5313</td><td class="num">0.767</td></tr>
+</table></div>
+<h3>A rook against a bishop or a knight</h3>
+<div class="scroll"><table>
+<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
+<tr><td>KRvKN</td><td>G0.0: 48%<br>G3.0: 39%<br>G1.0: 9%</td><td>1<br>0.5078<br>0.625</td><td class="num">0.757</td></tr>
+<tr><td>KRvKB</td><td>G0.0: 35%<br>G4.0: 33%<br>G1.0: 14%</td><td>1<br>0.5020<br>0.625</td><td class="num">0.700</td></tr>
+</table></div>
+<p>The bishop is worth more than the knight in every pair. The contrast is sharpest when the piece is alone with its king: a bishop nearly always forces G1.5, but a knight usually only G3.5, which is hardly more than a draw. With queens on the board, the averages are close: 0.809 and 0.767.</p>
+<p>A rook does better against a knight than against a bishop. Against a bishop, a third of the positions only give G4.0.</p>
+
+<h2>Appendix B: the index</h2>
 <p>The tables don't contain the positions themselves. Each position has a number, its index, which says where its value is. So every position must have its own number, with as few unused numbers as possible, and it must be possible to go back from the number to the position.</p>
 <p>The source calls this one the <em>slow index</em>, because going back takes divisions. It is the one of the files. While solving, a faster one is used, where each man takes a whole number of bits, but it needs 43% more numbers.</p>
 
