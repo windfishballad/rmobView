@@ -145,18 +145,21 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 <div class="scroll"><table>
 <tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
 <tr><td>KBvK</td><td>G1.5: 96%<br>G0.5: 4%</td><td>0.5625<br>0.75</td><td class="num">0.570</td></tr>
-<tr><td>KBBvK</td><td>G0.5: 51%<br>G0.0: 49%</td><td>0.75<br>1</td><td class="num">0.873</td></tr>
-<tr><td>KBBvKB</td><td>G1.5: 34%<br>G0.0: 16%<br>G0.5: 14%</td><td>0.5625<br>1<br>0.75</td><td class="num">0.638</td></tr>
+<tr><td>KBBvK*</td><td>G0.0: over 99.9%</td><td>1</td><td class="num">1.000</td></tr>
+<tr><td>KBBvKB*</td><td>G1.5: 63%<br>G0.0: 32%</td><td>0.5625<br>1</td><td class="num">0.705</td></tr>
+<tr><td>KBBvKN*</td><td>G0.0: 98%<br>G1.5: 1%</td><td>1<br>0.5625</td><td class="num">0.990</td></tr>
 <tr><td>KBNvKN</td><td>G1.5: 64%<br>G0.0: 32%</td><td>0.5625<br>1</td><td class="num">0.705</td></tr>
 <tr><td>KRBvKR</td><td>G1.0: 54%<br>G0.0: 41%</td><td>0.625<br>1</td><td class="num">0.778</td></tr>
 <tr><td>KQBvKQ</td><td>G0.0: 56%<br>G1.5: 33%</td><td>1<br>0.5625</td><td class="num">0.809</td></tr>
 </table></div>
+<p>* Only with the two white bishops on opposite colours. Two bishops on the same colour need an underpromotion, and are much weaker: KBBvK is then always a stalemate.</p>
 <h3>An extra knight</h3>
 <div class="scroll"><table>
 <tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
 <tr><td>KNvK</td><td>G3.5: 86%<br>G1.5: 7%</td><td>0.5039<br>0.5625</td><td class="num">0.512</td></tr>
 <tr><td>KNNvK</td><td>G0.5: 99%</td><td>0.75</td><td class="num">0.749</td></tr>
 <tr><td>KNNvKN</td><td>G3.0: 67%<br>G0.5: 22%</td><td>0.5078<br>0.75</td><td class="num">0.565</td></tr>
+<tr><td>KNNvKB</td><td>G3.0: 59%<br>G0.5: 23%</td><td>0.5078<br>0.75</td><td class="num">0.565</td></tr>
 <tr><td>KBNvKB</td><td>G1.5: 31%<br>G4.0: 27%<br>G0.0: 26%</td><td>0.5625<br>0.5020<br>1</td><td class="num">0.653</td></tr>
 <tr><td>KRNvKR</td><td>G2.0: 48%<br>G0.0: 37%</td><td>0.5313<br>1</td><td class="num">0.710</td></tr>
 <tr><td>KQNvKQ</td><td>G0.0: 50%<br>G2.0: 27%</td><td>1<br>0.5313</td><td class="num">0.767</td></tr>
