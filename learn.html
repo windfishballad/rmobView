@@ -34,7 +34,7 @@ p, ul { margin: 0 0 14px; max-width: 70ch; } li { margin: 4px 0; }
 .tabs span { color: var(--soft); flex-basis: 100%; font-size: 15px; }
 .demo svg, .still { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 20px 28px; margin: 18px 0 22px; } figure { margin: 0; } figcaption { font-size: 14px; color: var(--soft); margin-top: 6px; }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .light { fill: var(--lightSq); } .dark { fill: var(--darkSq); } .mark { fill: var(--mark); opacity: .55; } .check { fill: #d0402f; opacity: .6; }
 .dotTo { fill: #14513c; opacity: .7; } .ringTo { fill: none; stroke: #14513c; stroke-width: .08; opacity: .7; }
 .demo text, .still text { font: 600 .19px system-ui, sans-serif; } .onLight { fill: #58705f; } .onDark { fill: #f4f2e6; }
@@ -46,11 +46,14 @@ dt { color: var(--soft); flex: 0 0 8em; } dd { margin: 0; font-variant-numeric: 
 .list { display: flex; flex-wrap: wrap; gap: 2px; align-items: baseline; } .list span { color: var(--soft); padding: 0 1px 0 6px; }
 .demo .list button { border: 0; background: none; padding: 2px 7px; } .demo .list .now { background: var(--accent); color: var(--onAccent); }
 .text { margin: 0; }
-.scroll { overflow-x: auto; margin: 0 0 18px; } table { border-collapse: collapse; font-size: 15px; }
-th { text-align: left; font-weight: 600; color: var(--soft); } td, th { padding: 6px 22px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scroll { overflow-x: auto; width: fit-content; max-width: 100%; margin: 0 0 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; font-size: 15px; }
+td, th { padding: 7px 14px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+th { font-weight: 600; background: var(--accent); color: var(--onAccent); vertical-align: middle; } .res { white-space: nowrap; } .best { font-weight: 650; color: var(--accent); }
+tr > :first-child { border-left: 0; } tr > :last-child { border-right: 0; } tr:first-child > * { border-top: 0; } .sub > :first-child { border-left: 1px solid var(--line); } tr:last-child > * { border-bottom: 0; } tr:nth-child(even) > td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); }
 .rule { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; max-width: none; }
 footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 48px; }
-@media (max-width: 680px) { header { padding: 12px 16px; } main { padding: 4px 16px 32px; } h1 { font-size: 28px; } .demo { grid-template-columns: minmax(0, 1fr); padding: 12px; } table { font-size: 13px; } td, th { padding-right: 12px; } .demo button { min-height: 40px; } }
+@media (max-width: 680px) { header { padding: 12px 16px; } main { padding: 4px 16px 32px; } h1 { font-size: 28px; } .demo { grid-template-columns: minmax(0, 1fr); padding: 12px; } table { font-size: 13px; } td, th { padding: 6px 5px; } .demo button { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -140,35 +143,38 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 
 <h2>Appendix A: what an extra piece is worth</h2>
 <p>To rate games, a result has to be turned into points. The side which secures G gets <strong>0.5 + 0.5 × 2<sup>−2G</sup></strong>, and its opponent the rest: 1 for a mate (G0.0), 0.75 for a stalemate (G0.5), 0.625 for G1.0, and close to a draw from G4.0 on.</p>
-<p>These tables show what the side with more material gets with best play. It is White, it has the move, and there is no prior accrual. Only the most common results are listed, with the share of the positions which lead to them. The average is over all the positions, including the ones where White can take a piece at once.</p>
+<p>These tables show what the side with more material gets with best play. It is White, it has the move, and there is no prior accrual. Only the most common results are listed, with the share of the positions which lead to them. The averages are over all the positions, including the ones where White can take a piece at once. Classical chess is there for comparison: 1 for a mate, 0.5 for anything else, without the 50-move rule.</p>
 <h3>An extra bishop</h3>
 <div class="scroll"><table>
-<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
-<tr><td>KBvK</td><td>G1.5: 96%<br>G0.5: 4%</td><td>0.5625<br>0.75</td><td class="num">0.570</td></tr>
-<tr><td>KBBvK*</td><td>G0.0: over 99.9%</td><td>1</td><td class="num">1.000</td></tr>
-<tr><td>KBBvKB*</td><td>G1.5: 63%<br>G0.0: 32%</td><td>0.5625<br>1</td><td class="num">0.705</td></tr>
-<tr><td>KBBvKN*</td><td>G0.0: 98%<br>G1.5: 1%</td><td>1<br>0.5625</td><td class="num">0.990</td></tr>
-<tr><td>KBNvKN</td><td>G1.5: 64%<br>G0.0: 32%</td><td>0.5625<br>1</td><td class="num">0.705</td></tr>
-<tr><td>KRBvKR</td><td>G1.0: 54%<br>G0.0: 41%</td><td>0.625<br>1</td><td class="num">0.778</td></tr>
-<tr><td>KQBvKQ</td><td>G0.0: 56%<br>G1.5: 33%</td><td>1<br>0.5625</td><td class="num">0.809</td></tr>
+<tr><th rowspan="2">Table</th><th rowspan="2">Main results</th><th rowspan="2">Points</th><th colspan="2">Average points</th></tr>
+<tr class="sub"><th>Classical</th><th>Reset mob.</th></tr>
+<tr><td>KBvK</td><td class="res">G1.5 96%<br>G0.5 4%</td><td>0.5625<br>0.75</td><td class="num">0.500</td><td class="num best">0.570</td></tr>
+<tr><td>KBBvK*</td><td class="res">G0.0 100%</td><td>1</td><td class="num">1.000</td><td class="num best">1.000</td></tr>
+<tr><td>KBBvKB*</td><td class="res">G1.5 63%<br>G0.0 32%</td><td>0.5625<br>1</td><td class="num">0.658</td><td class="num best">0.705</td></tr>
+<tr><td>KBBvKN*</td><td class="res">G0.0 98%<br>G1.5 1%</td><td>1<br>0.5625</td><td class="num">0.989</td><td class="num best">0.990</td></tr>
+<tr><td>KBNvKN</td><td class="res">G1.5 64%<br>G0.0 32%</td><td>0.5625<br>1</td><td class="num">0.661</td><td class="num best">0.705</td></tr>
+<tr><td>KRBvKR</td><td class="res">G1.0 54%<br>G0.0 41%</td><td>0.625<br>1</td><td class="num">0.706</td><td class="num best">0.778</td></tr>
+<tr><td>KQBvKQ</td><td class="res">G0.0 56%<br>G1.5 33%</td><td>1<br>0.5625</td><td class="num">0.777</td><td class="num best">0.809</td></tr>
 </table></div>
 <p>* Only with the two white bishops on opposite colours. Two bishops on the same colour need an underpromotion, and are much weaker: KBBvK is then always a stalemate.</p>
 <h3>An extra knight</h3>
 <div class="scroll"><table>
-<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
-<tr><td>KNvK</td><td>G3.5: 86%<br>G1.5: 7%</td><td>0.5039<br>0.5625</td><td class="num">0.512</td></tr>
-<tr><td>KNNvK</td><td>G0.5: 99%</td><td>0.75</td><td class="num">0.749</td></tr>
-<tr><td>KNNvKN</td><td>G3.0: 67%<br>G0.5: 22%</td><td>0.5078<br>0.75</td><td class="num">0.565</td></tr>
-<tr><td>KNNvKB</td><td>G3.0: 59%<br>G0.5: 23%</td><td>0.5078<br>0.75</td><td class="num">0.565</td></tr>
-<tr><td>KBNvKB</td><td>G1.5: 31%<br>G4.0: 27%<br>G0.0: 26%</td><td>0.5625<br>0.5020<br>1</td><td class="num">0.653</td></tr>
-<tr><td>KRNvKR</td><td>G2.0: 48%<br>G0.0: 37%</td><td>0.5313<br>1</td><td class="num">0.710</td></tr>
-<tr><td>KQNvKQ</td><td>G0.0: 50%<br>G2.0: 27%</td><td>1<br>0.5313</td><td class="num">0.767</td></tr>
+<tr><th rowspan="2">Table</th><th rowspan="2">Main results</th><th rowspan="2">Points</th><th colspan="2">Average points</th></tr>
+<tr class="sub"><th>Classical</th><th>Reset mob.</th></tr>
+<tr><td>KNvK</td><td class="res">G3.5 86%<br>G1.5 7%</td><td>0.5039<br>0.5625</td><td class="num">0.500</td><td class="num best">0.512</td></tr>
+<tr><td>KNNvK</td><td class="res">G0.5 99%</td><td>0.75</td><td class="num">0.500</td><td class="num best">0.749</td></tr>
+<tr><td>KNNvKN</td><td class="res">G3.0 67%<br>G0.5 22%</td><td>0.5078<br>0.75</td><td class="num">0.500</td><td class="num best">0.565</td></tr>
+<tr><td>KNNvKB</td><td class="res">G3.0 59%<br>G0.5 23%</td><td>0.5078<br>0.75</td><td class="num">0.500</td><td class="num best">0.565</td></tr>
+<tr><td>KBNvKB</td><td class="res">G1.5 31%<br>G4.0 27%<br>G0.0 26%</td><td>0.5625<br>0.5020<br>1</td><td class="num">0.628</td><td class="num best">0.653</td></tr>
+<tr><td>KRNvKR</td><td class="res">G2.0 48%<br>G0.0 37%</td><td>0.5313<br>1</td><td class="num">0.683</td><td class="num best">0.710</td></tr>
+<tr><td>KQNvKQ</td><td class="res">G0.0 50%<br>G2.0 27%</td><td>1<br>0.5313</td><td class="num">0.749</td><td class="num best">0.767</td></tr>
 </table></div>
 <h3>A rook against a bishop or a knight</h3>
 <div class="scroll"><table>
-<tr><th>Table</th><th>Most common results</th><th>Points</th><th class="num">Average</th></tr>
-<tr><td>KRvKN</td><td>G0.0: 48%<br>G3.0: 39%<br>G1.0: 9%</td><td>1<br>0.5078<br>0.625</td><td class="num">0.757</td></tr>
-<tr><td>KRvKB</td><td>G0.0: 35%<br>G4.0: 33%<br>G1.0: 14%</td><td>1<br>0.5020<br>0.625</td><td class="num">0.700</td></tr>
+<tr><th rowspan="2">Table</th><th rowspan="2">Main results</th><th rowspan="2">Points</th><th colspan="2">Average points</th></tr>
+<tr class="sub"><th>Classical</th><th>Reset mob.</th></tr>
+<tr><td>KRvKN</td><td class="res">G0.0 48%<br>G3.0 39%<br>G1.0 9%</td><td>1<br>0.5078<br>0.625</td><td class="num">0.742</td><td class="num best">0.757</td></tr>
+<tr><td>KRvKB</td><td class="res">G0.0 35%<br>G4.0 33%<br>G1.0 14%</td><td>1<br>0.5020<br>0.625</td><td class="num">0.676</td><td class="num best">0.700</td></tr>
 </table></div>
 <p>The bishop is worth more than the knight in every pair. The contrast is sharpest when the piece is alone with its king: a bishop nearly always forces G1.5, but a knight usually only G3.5, which is hardly more than a draw. With queens on the board, the averages are close: 0.809 and 0.767.</p>
 <p>A rook does better against a knight than against a bishop. Against a bishop, a third of the positions only give G4.0.</p>
