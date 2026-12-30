@@ -138,6 +138,27 @@ LINES = {
         "White still hurries: g4 would take 3 moves, Kb7 or Kc7 would take 6, and this way takes 2.",
         "Black has run out of ways to delay.",
         "White takes the shortest way again: Kd6, Kc7 or Kd7 would take 5 moves. Black has 5 legal moves: G5.5, and the game ends."]),
+    # The page /endgames
+    "philidor": ("4k3/7R/r7/3KP3/8/8/8/8 w", None, "e6 Kf8 Rf7+", [
+        "Black keeps its rook on the 6th rank, so the white king can't go there. White has 19 legal moves for now, but it can force G2.0.",
+        "The pawn takes the 6th rank from the white king, and two squares from the black one: d7 and f7. Rh8+ is a threat now.",
+        "Black steps away from the check with Kf8. Kd8 is as good. The other 11 moves allow G1.0 or a mate.",
+        "Check, with the pawn defending the rook. Black only has Ke8 and Kg8: G2.0."]),
+    "philidor-Ra1": ("4k3/7R/r7/3KP3/8/8/8/8 w", None, "e6! Ra1! Rh8+", [
+        "Black keeps its rook on the 6th rank, so the white king can't go there. White has 19 legal moves for now, but it can force G2.0.",
+        "In normal chess, this is the signal: the white king has lost its shelter on e6, and the black rook goes to the far end of the board, to give checks from behind.",
+        "The move of the books, and a mistake here. The black king is still on e8, and the checks come one move too late.",
+        "Ke7 is the only legal move: G1.0 instead of G2.0. The game is still a draw in normal chess."]),
+    "corner": ("1k6/7R/1K6/8/5b2/8/8/8 b", None, "Kc8 Rh8+", [
+        "The black king can reach a8, the safe corner for a dark-squared bishop, in one move. In normal chess, going there or leaving with Kc8 both hold the draw. The other moves are all with the bishop, and most of them lose.",
+        "Away from the safe corner, and the only move which holds White to G1.0. Be3+, Be5 and Ka8 concede G0.5, and the 8 other moves lose to a mate.",
+        "Kd7 is the only legal move: G1.0. But the king gets out to the centre, and avoids the stalemate."]),
+    "corner-Ka8": ("1k6/7R/1K6/8/5b2/8/8/8 b", None, "Ka8! Rh8+! Bb8! Rg8!", [
+        "The black king can reach a8, the safe corner for a dark-squared bishop, in one move. In normal chess, going there or leaving with Kc8 both hold the draw. The other moves are all with the bishop, and most of them lose.",
+        "The move of the books, and a mistake here.",
+        "Black has a single legal move, so White already has G1.0. And there is more to come.",
+        "The bishop has to block the check, and it is pinned.",
+        "The rook makes a waiting move along the 8th rank, and keeps the pin. Black has no legal move: this stalemate is what saves it in normal chess. Here it is G0.5, the next best thing to a mate."]),
 }
 
 

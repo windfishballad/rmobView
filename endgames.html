@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Famous endgames with reset mobility</title>
+<meta name="description" content="Philidor's position and the safe corner, two drawn chess endgames, played for reset mobility.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="learn.css">
+</head>
+<body>
+<div id="pieces" hidden></div>
+<header><b>Reset mobility</b><a href="/learn">How it works</a><a href="/tables">Tablebases</a></header>
+<main>
+<h1>Two famous endgames, revisited</h1>
+<p>The two positions below are draws in normal chess. With reset mobility the game goes on: White tries to leave Black with as few legal moves as possible, and the famous defences are no longer the best ones. All the moves are the best ones from the tablebases, except where another choice is shown.</p>
+
+<h2>Philidor's position</h2>
+<p>The most famous draw with rooks. The black rook stays on the 6th rank until the pawn gets there, then goes to the far end of the board to give checks from behind. With reset mobility, White gets <strong>G2.0</strong>, and the famous rook move is a mistake.</p>
+<div class="demo" data-lines="philidor:Philidor" data-choices="After e6, Black plays|philidor:Kf8, best@2|philidor-Ra1:Ra1, as in the books@2"></div>
+
+<h2>The safe corner</h2>
+<p>Rook against bishop is a draw, and the books send the black king to a corner of the colour which its bishop doesn't control: there, a stalemate saves it. With reset mobility a stalemate is the second worst result, so the safe corner is a mistake. It concedes <strong>G0.5</strong>, when leaving for the centre only concedes <strong>G1.0</strong>.</p>
+<div class="demo" data-lines="corner:The safe corner" data-choices="Black plays|corner:Kc8, best@1|corner-Ka8:Ka8, as in the books@1"></div>
+
+<footer>Tables and generator by <a href="https://github.com/windfishballad/rmobTB">windfishballad</a>. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
+</main>
+<script src="learn.js"></script>
+</body>
+</html>

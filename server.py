@@ -25,6 +25,8 @@ PAGES = {
     "/tables": ("tables.html", "text/html; charset=utf-8"),
     "/tables.js": ("tables.js", "text/javascript; charset=utf-8"),
     "/learn": ("learn.html", "text/html; charset=utf-8"),
+    "/endgames": ("endgames.html", "text/html; charset=utf-8"),
+    "/learn.css": ("learn.css", "text/css; charset=utf-8"),
     "/learn.js": ("learn.js", "text/javascript; charset=utf-8"),
     "/learn.json": ("learn.json", "application/json"),
     "/pieces.svg": ("pieces.svg", "image/svg+xml; charset=utf-8"),

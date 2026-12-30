@@ -134,7 +134,7 @@
       plies.forEach((p, i) => {
         if (!i) return;
         const half = i - 1 + start;
-        if (half % 2 === 0 || i === 1) el("span", half / 2 + 1 + (half % 2 ? "…" : "."), list);
+        if (half % 2 === 0 || i === 1) el("span", (half >> 1) + 1 + (half % 2 ? "…" : "."), list);
         const b = el("button", p.san, list, i === at ? "now" : "");
         if (i === at) b.setAttribute("aria-current", "true");
         b.onclick = () => { go(i); list.querySelector(".now").focus(); };
