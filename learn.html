@@ -112,12 +112,12 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 <tr><td>Black has G1.0 to G2.0</td><td>Black gets G5.5</td></tr>
 <tr><td>White has G3.0 or better</td><td>White keeps what it has</td></tr>
 </table></div>
-<p>Only the changes are stored, but they still take the most space. For all the tables up to 5 men:</p>
+<p>Only the changes are stored, but they still take the most space:</p>
 <div class="scroll"><table>
-<tr><th>File</th><th>Content</th><th>Size</th></tr>
-<tr><td><code>.rmob</code></td><td>Result without a prior accrual</td><td>3.0 GB</td></tr>
-<tr><td><code>.dto</code></td><td>Distance to that result</td><td>8.7 GB</td></tr>
-<tr><td><code>.xtra</code></td><td>Results and distances which change with the accrual</td><td>12.8 GB</td></tr>
+<tr><th>File</th><th>Content</th><th>Up to 5 men</th><th>6 men</th></tr>
+<tr><td><code>.rmob</code></td><td>Result without a prior accrual</td><td>3.0 GB</td><td>467 GB</td></tr>
+<tr><td><code>.dto</code></td><td>Distance to that result</td><td>8.7 GB</td><td>1,476 GB</td></tr>
+<tr><td><code>.xtra</code></td><td>Results and distances which change with the accrual</td><td>12.8 GB</td><td>1,844 GB</td></tr>
 </table></div>
 
 <h3>Why the obvious distance doesn't work</h3>
@@ -132,9 +132,9 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 <p class="rule"><strong>The side for which the final result is better than the current accrual takes the shortest way. The other side takes the longest.</strong> Both only choose among the moves which keep the best result.</p>
 
 <h3>The roles can switch at a reset</h3>
-<p>A reset wipes out the accrual, so the side in a hurry before it may be the one which delays after it. Watch who is in a hurry when the pawn falls:</p>
+<p>A reset wipes out the accrual, so the side which delays before it may be the one in a hurry after it. Watch who is in a hurry when the pawn falls:</p>
 <div class="demo" data-lines="switch:Switch" data-roles></div>
-<p>The final result is the same all along: G5.5 for White. Before the capture it is worse for White than its G2.5, so White delays. After the capture the accrual is −G8.5 for White, which has 8 legal moves. G5.5 is now an improvement, so White hurries. The distance counts the moves of the side which gets the final result, here 4 white moves, over the whole line.</p>
+<p>The final result is the same all along: G5.5 for White. Before the capture it is worse for White than its G2.5, so White takes the longest way and Black the shortest. After it, G5.5 is better for White than the G6.5 it has conceded, so White takes the shortest way and Black the longest. The distance counts the moves of the side which gets the final result, here 4 white moves, over the whole line.</p>
 
 <h3>When the game ends</h3>
 <p>This also tells when to stop: <strong>the game ends as soon as the accrual is equal to the final result.</strong> The distance is then 0. Playing on would not change the result, and as the accrual is neither better nor worse than the final result, nobody has a reason to hurry or to delay. The moves would have no meaning.</p>
@@ -216,7 +216,7 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 <tr><td>Knight, on the 61 other squares</td><td class="num">61</td><td class="num">54</td></tr>
 </table></div>
 <p>The index is 15,728 + 26,484 × 54 = <strong>1,445,864</strong>, out of 26,484 × 61 = 1,615,524 numbers for White to play. To go back, divide by 26,484: the remainder gives the kings and the rook, and the quotient the knight.</p>
-<p>Some numbers are still unused, for instance when White is already giving a check which could have been blocked. For all the tables up to 5 men, 85% of the 30.8 billion numbers are real positions.</p>
+<p>Some numbers are still unused, for instance when White is already giving a check which could have been blocked. For all the tables up to 5 men, 85% of the 30.8 billion numbers are real positions. With 6 men, it is 79% of 4.8 trillion.</p>
 
 <footer>Tables and generator by <a href="https://github.com/windfishballad/rmobTB">windfishballad</a>. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
 </main>

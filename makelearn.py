@@ -124,15 +124,15 @@ LINES = {
         "Black still has only this move.",
         "And White steps back once more.",
         "The same position for the third time. White can go on like this for ever, and Black can't do anything about it."]),
-    "switch": ("8/8/5K2/8/8/kP6/8/8 w", 2.5, "Ke6 Kxb3 Kd5 Kb2 Kd4 Kc2 Kc4", [
-        "White has secured G2.5, but will lose its pawn, and the G2.5 with it. The final result will be G5.5 for White: worse for White than what it has now.",
-        "White would like to keep its G2.5 for as long as possible. The king also has to come closer for what follows.",
-        "Black is the one in a hurry: it takes at once. This is a reset: the G2.5 is gone, and White, with 8 legal moves, now concedes G8.5.",
-        "Now everything is reversed. G5.5 is better for White than the G8.5 it had just conceded, so White wants it as soon as possible.",
-        "Black now delays. It could already have allowed G5.5 with Kb4.",
-        "White follows.",
+    "switch": ("8/8/K7/3k4/3P4/6P1/8/8 w", 2.5, "Ka7 Kxd4 Kb6 Kd3 Kc6 Ke3 Kd5", [
+        "White has secured G2.5, but will lose the d-pawn, and the G2.5 with it. All 6 white moves lead to the same final result, G5.5 for White. The only difference is the time they take: 2 moves with Ka5 or Kb5, 3 with Kb6, Kb7 or g4, and 4 with Ka7.",
+        "G5.5 is worse for White than its G2.5, so White delays as long as it can: it steps away, for G5.5 in 4 moves.",
+        "Black is the one in a hurry, and takes at once. Kc4 or Ke4 would let White delay for 8 more moves, against 3 this way. The capture is a reset: the G2.5 is gone, and White, with 6 legal moves, now concedes G6.5.",
+        "The roles have switched. G5.5 is better for White than G6.5, so White hurries back, for G5.5 in 3 moves. Kb7 would take 6, and Kb8 would take 7.",
+        "Now Black delays. Its 7 moves all lead to G5.5: 5 of them would allow it on the next move. Only Kd3 and Ke3 make White take 2 moves.",
+        "White still hurries: g4 would take 3 moves, Kb7 or Kc7 would take 6, and this way takes 2.",
         "Black has run out of ways to delay.",
-        "5 legal moves: G5.5. The result is on the board, and the game ends."]),
+        "White takes the shortest way again: Kd6, Kc7 or Kd7 would take 5 moves. Black has 5 legal moves: G5.5, and the game ends."]),
 }
 
 
