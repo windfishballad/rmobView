@@ -131,8 +131,15 @@ footer { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line);
 <p>In fact White is the one in a hurry. If nothing happens, the accrual stands, so whoever is unhappy with it has to act:</p>
 <p class="rule"><strong>The side for which the final result is better than the current accrual takes the shortest way. The other side takes the longest.</strong> Both only choose among the moves which keep the best result.</p>
 
-<h3>The roles can switch at a reset</h3>
-<p>A reset wipes out the accrual, so the side which delays before it may be the one in a hurry after it. Watch who is in a hurry when the pawn falls:</p>
+<h3>The roles can switch</h3>
+<p>A side is in a hurry when the final result is better for it than the current accrual. So the roles can switch when the accrual changes, which happens in two ways:</p>
+<ul>
+<li><strong>on a reset,</strong> which wipes out the accrual;</li>
+<li><strong>on a quiet move,</strong> when a side gets an accrual which is better for it than the final result. This is only possible if best play contains a reset later on. Without one, the final result is the smallest G of the whole line, and the side which gets it is in a hurry from the start to the end.</li>
+</ul>
+<p>Here are both in three half-moves. The first switch is on a quiet move, the second one on a reset:</p>
+<div class="demo" data-lines="quiet:Quiet move, then reset" data-roles></div>
+<p>In the next example, the roles only switch on the reset, but both sides then have more time to hurry or to delay:</p>
 <div class="demo" data-lines="switch:Switch" data-roles></div>
 <p>The final result is the same all along: G5.5 for White. Before the capture it is worse for White than its G2.5, so White takes the longest way and Black the shortest. After it, G5.5 is better for White than the G6.5 it has conceded, so White takes the shortest way and Black the longest. The distance counts the moves of the side which gets the final result, here 4 white moves, over the whole line.</p>
 

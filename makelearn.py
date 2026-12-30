@@ -124,6 +124,11 @@ LINES = {
         "Black still has only this move.",
         "And White steps back once more.",
         "The same position for the third time. White can go on like this for ever, and Black can't do anything about it."]),
+    "quiet": ("8/8/8/kP6/8/8/8/2K5 w", None, "Kc2 Kxb5 Kb3", [
+        "White has 6 legal moves, so it concedes G6.5. The final result, G5.5 for White, is better: White is in a hurry.",
+        "White takes the shortest way: Kd2 would take 5 moves instead of 2. This is a quiet move, but it leaves Black with only 4 legal moves. White now has G4.5, which is better than the final result, so the roles switch: White would like to wait, and Black is in a hurry.",
+        "Black takes at once: Kb6 would let White delay for 5 more moves. The capture is a reset: the G4.5 is gone, and White, with 8 legal moves, now concedes G8.5. The roles switch again: White is in a hurry.",
+        "White takes the shortest way: Kd3 would take 4 moves. Black has 5 legal moves: G5.5, and the game ends."]),
     "switch": ("8/8/K7/3k4/3P4/6P1/8/8 w", 2.5, "Ka7 Kxd4 Kb6 Kd3 Kc6 Ke3 Kd5", [
         "White has secured G2.5, but will lose the d-pawn, and the G2.5 with it. All 6 white moves lead to the same final result, G5.5 for White. The only difference is the time they take: 2 moves with Ka5 or Kb5, 3 with Kb6, Kb7 or g4, and 4 with Ka7.",
         "G5.5 is worse for White than its G2.5, so White delays as long as it can: it steps away, for G5.5 in 4 moves.",
