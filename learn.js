@@ -38,11 +38,11 @@
     return;
   }
 
-  function drawBoard(board, ply) {
+  function drawBoard(board, ply, targets) {                        // targets: only these dots, for the piece which is chosen
     const b = readBoard(ply.fen), white = isWhite(ply.fen);
     const king = ply.check ? b.indexOf(white ? "K" : "k") : -1;
     const marks = ply.from ? [squareOf(ply.from), squareOf(ply.dest)] : [];
-    const dots = ply.n <= 8 ? ply.to.map(squareOf) : [];           // more would only hide the board
+    const dots = targets ? targets.map(squareOf) : ply.n <= 8 ? ply.to.map(squareOf) : [];           // more would only hide the board
     board.replaceChildren();
     for (let s = 0; s < 64; s++) {
       const x = s & 7, y = 7 - (s >> 3), dark = !(((s >> 3) + s) & 1), box = { x, y, width: 1, height: 1 };
@@ -71,9 +71,10 @@
 
   document.querySelectorAll(".demo").forEach(demo => {
     // data-lines="name:label|name:label", data-roles: show who is in a hurry
+    // data-puzzle: the moves are hidden, the reader plays those of the side which starts
     // data-choices="label|name:label@2|...": lines to compare with the first one, and the move where they start to differ
-    const tabs = demo.dataset.lines.split("|").map(t => t.split(":")), roles = "roles" in demo.dataset;
-    let name = tabs[0][0], at = 0;
+    const tabs = demo.dataset.lines.split("|").map(t => t.split(":")), roles = "roles" in demo.dataset, puzzle = "puzzle" in demo.dataset;
+    let name = tabs[0][0], at = 0, seen = 0, solved = !puzzle, picked = "", timer = 0;
     demo.replaceChildren();
     const row = el("div", null, demo, "tabs");
     row.hidden = tabs.length < 2;
@@ -93,8 +94,9 @@
     const fact = label => { const d = el("div", null, facts); el("dt", label, d); return el("dd", null, d); };
     const moves = fact("Legal moves"), accrual = fact("Accrual"), final = fact("With best play");
     const hurry = roles ? fact("In a hurry") : null;
-    const list = el("div", null, right, "list"), text = el("p", null, right, "text");
-    text.setAttribute("aria-live", "polite");
+    const list = el("div", null, right, "list"), said = el("div", null, right, "said"), task = puzzle ? el("p", null, right, "task") : null;
+    said.setAttribute("aria-live", "polite");
+    if (task) task.setAttribute("aria-live", "polite");
     const [choiceLabel, ...rest] = (demo.dataset.choices || "").split("|");
     const choices = rest.map(c => /^(.*):(.*)@(\d+)$/.exec(c).slice(1));
     const choiceRow = el("div", null, right, "tabs");
@@ -114,10 +116,14 @@
 
     function go(to) {
       const line = lines[name], plies = line.plies;
+      clearTimeout(timer);
+      picked = "";
       at = Math.max(0, Math.min(to, plies.length - 1));
       const ply = plies[at], white = isWhite(ply.fen), done = at === plies.length - 1;
+      seen = Math.max(seen, at);
+      if (seen === plies.length - 1) solved = true;
       buttons.forEach((b, i) => { const on = tabs[i][0] === name || (choices.length > 0 && tabs[i][0] === choices[0][0] && choices.some(c => c[0] === name)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      choiceRow.hidden = !choices.some(c => c[0] === name);
+      choiceRow.hidden = !solved || !choices.some(c => c[0] === name);
       choiceButtons.forEach((b, i) => { const on = choices[i][0] === name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
       drawBoard(board, ply);
       first.disabled = prev.disabled = !at;
@@ -128,11 +134,23 @@
       final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (!ply.in ? ": reached" : " in " + plural(ply.in, "move"));
       if (hurry) hurry.textContent = !ply.hurry ? "nobody" : ply.hurry === "w" ? "White" : "Black";
       demo.classList.toggle("done", !ply.in);
-      text.textContent = ply.text;
+      said.replaceChildren();
+      const say = p => {
+        const e = el("p", null, said, "text");
+        if (puzzle && p.san) { el("strong", p.san, e); e.append(": "); }
+        e.append(p.text);
+      };
+      if (puzzle && at > 1 && ply.tries) say(plies[at - 1]);        // the answer comes at once: keep the comment on the move of the reader
+      say(ply);
+      if (task) {
+        task.className = "task";
+        task.textContent = solved ? (done ? "Solved." : "") : ply.tries ? "Your move: choose a piece, then a square. Or press → to see the move." : "Right!";
+      }
+      board.classList.toggle("play", puzzle && !!ply.tries);
       list.replaceChildren();
       const start = isWhite(plies[0].fen) ? 0 : 1;
       plies.forEach((p, i) => {
-        if (!i) return;
+        if (!i || !solved && i > seen) return;
         const half = i - 1 + start;
         if (half % 2 === 0 || i === 1) el("span", (half >> 1) + 1 + (half % 2 ? "…" : "."), list);
         const b = el("button", p.san, list, i === at ? "now" : "");
@@ -140,6 +158,30 @@
         b.onclick = () => { go(i); list.querySelector(".now").focus(); };
       });
     }
+    if (puzzle) board.addEventListener("click", e => {
+      const ply = lines[name].plies[at];
+      if (!ply.tries) return;
+      const box = board.getBoundingClientRect(), x = Math.floor((e.clientX - box.left) / box.width * 8), y = 7 - Math.floor((e.clientY - box.top) / box.height * 8);
+      const square = "abcdefgh"[x] + (y + 1), move = ply.tries.find(t => t[0] === picked && t[1] === square);
+      if (!move) {
+        const targets = ply.tries.filter(t => t[0] === square).map(t => t[1]);
+        picked = targets.length ? square : "";
+        drawBoard(board, picked ? { ...ply, from: picked, dest: picked } : ply, picked ? targets : null);
+        return;
+      }
+      const answer = lines[name].plies[at + 1];
+      if (move[0] === answer.from && move[1] === answer.dest) {
+        const then = at + 2;
+        go(at + 1);
+        if (then < lines[name].plies.length) timer = setTimeout(() => go(then), 700);
+        return;
+      }
+      picked = "";
+      drawBoard(board, ply);
+      const [, , san, [side, g], slower] = move, mine = (side > 0) === isWhite(ply.fen);
+      task.className = "task wrong";
+      task.textContent = san + (slower ? " also gets " + gText([side, g]) + ", but it takes longer" : mine ? " only gets " + gText([side, g]) : !g ? " loses to a mate" : " lets " + (side > 0 ? "White" : "Black") + " get " + gText([side, g])) + ". Try again.";
+    });
     demo.addEventListener("keydown", e => {
       const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: Infinity }[e.key];
       if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return;

@@ -19,7 +19,7 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 
 ### Explanations
 
-http://localhost:8000/learn explains reset mobility and how the tables are made, with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for. http://localhost:8000/endgames shows two famous endgames in the same way, with the same script and file.
+http://localhost:8000/learn explains reset mobility and how the tables are made, with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for. http://localhost:8000/endgames shows two famous endgames in the same way, with the same script and file, and http://localhost:8000/puzzles has positions where the reader plays the moves on the board (`data-puzzle`).
 
 ### Public site
 

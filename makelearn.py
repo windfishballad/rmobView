@@ -159,7 +159,73 @@ LINES = {
         "Black has a single legal move, so White already has G1.0. And there is more to come.",
         "The bishop has to block the check, and it is pinned.",
         "The rook makes a waiting move along the 8th rank, and keeps the pin. Black has no legal move: this stalemate is what saves it in normal chess. Here it is G0.5, the next best thing to a mate."]),
-}
+    # The page /puzzles
+    "kb-1": ("R7/8/8/8/8/8/8/1K2kb2 w", None, "Kc2 Kf2 Rf8+ Ke2 Re8+", [
+        "Rook against bishop, a draw in normal chess. The black king is on the edge, next to its own bishop.",
+        "The king comes closer first, and takes d1 and d2 away. Any other move only gets G4.0 or worse.",
+        "Kf2, Ke2, Bg2, Be2 and Bb5 all hold White to G2.0. The 4 other moves are worse.",
+        "First check: the black king must not get away to the kingside. Black has 6 legal moves: G6.0.",
+        "Ke1 is as good. The 4 other moves allow G1.0 or a mate.",
+        "Second check. The white king holds d1, d2 and d3, and the bishop blocks f1: only f2 and f3 are left, G2.0."]),
+    "kb-2": ("4k3/2K5/8/1b6/8/5R2/8/8 w", None, "Kd6 Bc4 Rc3 Bg8 Rc8+", [
+        "Rook against bishop again, still a draw in normal chess. The black king is on the edge, and the bishop has to protect it alone.",
+        "The king takes d7 and e7 away from the black king. Any other move only gets G2.0 or worse.",
+        "Ba4 and Ba6 are as good. The 6 other moves lose to a mate.",
+        "The rook attacks the bishop, and gets ready for a check on c8.",
+        "Ba2 is as good. Ba6 and Bb5 allow a stalemate, and the 10 other moves lose to a mate.",
+        "Check. The white king holds d7 and e7, and only Kf7 is left: G1.0."]),
+    "kn-1": ("8/3R4/8/7k/8/8/3K2n1/8 w", None, "Rg7 Nf4 Ke3 Ng6 Rh7+", [
+        "Rook against knight, a draw in normal chess. The black king is on the edge, and its knight is nearly out of moves.",
+        "The rook takes the g-file away from the king, and attacks the knight. Any other move only gets G3.0 or worse.",
+        "Nh4 would allow G1.0, and the 4 other moves lose to a mate.",
+        "The king attacks the knight again.",
+        "Back to its king. The other moves allow G1.0 or a mate.",
+        "The knight is attacked, but taking it with Rxg6 would only get G5.5. The check is better: the knight blocks g6, and only Kg4 and Kg5 are left, G2.0."]),
+    "kn-2": ("6R1/8/8/8/8/8/1K1n4/4k3 w", None, "Kc3 Ne4+ Kd4 Nf2 Rg1+", [
+        "Rook against knight again, and a draw in normal chess. The knight protects its king for now.",
+        "The king attacks the knight. Any other move only gets G3.0 or worse.",
+        "Nf1 and Nf3 would allow G1.0, and the 7 other moves lose to a mate.",
+        "Out of the check, and the king attacks the knight again.",
+        "The only good square. Nd2 would allow G1.0, and the 11 other moves lose to a mate.",
+        "The knight is next to its king, but it can't block the check, and it takes f2 away. Only Kd2 and Ke2 are left: G2.0."]),
+    "kn-3": ("8/8/7n/8/8/4R3/1K6/3k4 w", None, "Kc3 Ng4 Rg3 Nf2 Rg1+", [
+        "The knight is far from its king, but this is still a draw in normal chess. White can do better than in the two puzzles before.",
+        "The king takes c2 and d2 away. Any other move only gets G2.0 or worse.",
+        "Nf5 is as good. The 3 other moves lose to a mate.",
+        "The rook attacks the knight and gets ready for a check on the first rank.",
+        "The knight comes back to its king. The 8 other moves lose to a mate.",
+        "Check. The knight can't block it, and only Ke2 is left: G1.0."]),
+    "march": ("8/8/2k1P3/8/5K2/7R/8/4r3 w", None, "Kf5 Kd6 Rd3+ Ke7 Rd7+", [
+        "The black rook attacks the pawn from behind, and the black king is one step away. In normal chess this is a draw. White can force G2.0 in 3 moves.",
+        "The king goes next to its pawn. It protects it, and takes f6 away from the black king. Any other move only gets G5.0 or worse.",
+        "The only move: the 18 others lose to a mate.",
+        "First check. Black has 4 legal moves: G4.0.",
+        "Back in front of the pawn. The 3 other moves lose to a mate.",
+        "Second check. The pawn protects the rook, the white king holds f6, and only e8 and f8 are left: G2.0. The pattern is worth remembering: king next to its pawn, then two checks, the second one protected by the pawn."]),
+    "march-2": ("8/8/3r4/R2P4/5k2/1K6/8/8 w", None, "Kc4 Ke5 Ra8 Rd7 Re8+ Kd6 Re6+", [
+        "The black rook is in front of the pawn this time. Again a draw in normal chess. White can force G1.0 in 4 moves.",
+        "The king goes next to its pawn. Any other move only gets G4.0 or worse.",
+        "The black king comes back just in time. The 17 other moves lose to a mate.",
+        "The rook goes to the last rank, to give a check from behind on e8.",
+        "The only move once more: the 13 others lose to a mate.",
+        "First check.",
+        "In front of the pawn. The 4 other moves lose to a mate.",
+        "Second check, and the pawn protects the rook again. This time d7 is taken by Black's own rook. Only Kc7 is left: G1.0."]),
+    "gift": ("2K5/8/Pk6/8/8/8/4R3/1r6 w", None, "a7 Rf1 Rb2+ Kxa7 Ra2+", [
+        "The pawn is attacked, and this is a draw in normal chess. White can force G1.0 in 3 moves.",
+        "White gives its last pawn away, as a bait. Any other move only gets G4.0 or worse.",
+        "Black gets ready to answer a8=Q with Rf8+, which wins the queen.",
+        "So White doesn't promote. The check leaves 5 legal moves, and 4 of them lose to a mate.",
+        "The only good one: Black has to take the pawn, and its king is on the edge.",
+        "The white king holds b7 and b8, the rook holds the a-file, and only Kb6 is left: G1.0."]),
+    "gift-take": ("2K5/8/Pk6/8/8/8/4R3/1r6 w", None, "a7 Kxa7! Ra2+", [
+        "The pawn is attacked, and this is a draw in normal chess. White can force G1.0 in 3 moves.",
+        "White gives its last pawn away, as a bait. Any other move only gets G4.0 or worse.",
+        "What if Black takes at once? It goes to the edge by itself.",
+        "The white king holds b7 and b8, the rook holds the a-file, and only Kb6 is left: G1.0, one move sooner."]),}
+
+# Lines where the reader looks for the moves of the side which starts: all the choices are saved there, with their results
+PUZZLES = {"kb-1", "kb-2", "kn-1", "kn-2", "kn-3", "march", "march-2", "gift"}
 
 
 def g_of(score):
@@ -198,6 +264,10 @@ def make(base, name, fen, accrual, expected, comments):
         ply = {"fen": pos.fen(), "n": a["mobility"], "check": a["check"], "now": value(now, pos.white),
                "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
                "to": sorted({m["to"] for m in a["moves"]})}
+        if name in PUZZLES and not last and i % 2 == 0:
+            ply["tries"] = [[m["from"], m["to"], m["san"], value(m["score"], pos.white), m["score"] == a["score"]] for m in a["moves"] if m["promotion"] in ("", "Q")]
+            if sum((m["score"], m["dto"]) == (a["score"], a["dto"]) for m in a["moves"]) != 1:
+                sys.exit(f"{name}: more than one best move after {i} half-moves")
         if i:
             ply.update({k: moves[i - 1][k] for k in ("san", "from")}, dest=moves[i - 1]["to"])
         if not last or stops:                                      # who wants a change: the one for whom the final result is better than the accrual
