@@ -41,6 +41,17 @@
 
 <h2>2. The tablebases</h2>
 <p>A tablebase stores the result of every position with a few men, so that a program can play them perfectly. They are made backwards: start from the final positions, and work back to the ones which lead to them.</p>
+<p>Each extra man multiplies the number of legal positions by more than 100:</p>
+<div class="scroll"><table>
+<tr><th>Men</th><th class="num">Legal positions</th></tr>
+<tr><td>2</td><td class="num">462</td></tr>
+<tr><td>3</td><td class="num">367,868</td></tr>
+<tr><td>4</td><td class="num">125,110,423</td></tr>
+<tr><td>5</td><td class="num">25,870,681,552</td></tr>
+<tr><td>6</td><td class="num">3,778,872,612,577</td></tr>
+<tr><td><strong>Total</strong></td><td class="num"><strong>3,804,868,772,882</strong></td></tr>
+</table></div>
+<p>A position and its symmetrical images count once, and so does the same position with the colours swapped. The same men with the other side to play count as another position.</p>
 
 <h3>Mates and stalemates are the easy part</h3>
 <p>A mate is a mate, whatever happened before. So one value for each position is enough: find the mates, then the positions which can reach them in one move, then in two, until nothing changes. Then do the same with stalemates.</p>
@@ -146,7 +157,7 @@
 <h3>1. Remove the symmetries</h3>
 <ul>
 <li><strong>Colours.</strong> There is one table for KRvKN, and none for KNvKR: the colours are swapped if needed. When both sides have the same men, as in KRvKR, only the positions with White to play are stored.</li>
-<li><strong>Mirror images.</strong> Without pawns, a position can be turned or mirrored in 8 ways without changing its value, so the white king can always be brought to one of 10 squares. Pawns have a direction, so only the left-right mirror is left, and the king has 32 squares.</li>
+<li><strong>Symmetries.</strong> Without pawns, a position can be turned or mirrored in 8 ways without changing its value, so the white king can always be brought to one of 10 squares. Pawns have a direction, so only the left-right mirror is left, and the king has 32 squares.</li>
 </ul>
 <div class="pair">
 <figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="8/8/8/8/8/8/8/8 w" data-marks="e1 f1 g1 h1 e2 f2 g2 e3 f3 e4" data-label="The 10 squares of the white king without pawns: e1, f1, g1, h1, e2, f2, g2, e3, f3, e4"></svg><figcaption>White king without pawns: 10 squares</figcaption></figure>
