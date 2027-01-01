@@ -2,6 +2,8 @@
 
 The reset mobility tablebases in a web browser, how they are made, and the public site which shows them. The viewer of live games is another project, rmobLive.
 
+Reset mobility was invented by Aloril of the TCEC, the Top Chess Engine Championship: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC wiki. The generated tablebases can be browsed and downloaded at [rmob.ai](https://rmob.ai).
+
 Start it (it goes on if the SSH connection is lost):
 
     tmux new-session -d -s rmobview 'cd ~/rmobView && python3 server.py'
