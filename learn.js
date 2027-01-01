@@ -65,7 +65,8 @@
     drawBoard(board, { fen: board.dataset.fen, n: 99 });
     for (const m of marks) {
       const s = squareOf(m);
-      board.insertBefore(svg("rect", { x: s & 7, y: 7 - (s >> 3), width: 1, height: 1, class: "mark" }), board.querySelector("use"));
+      const x = s & 7, y = 7 - (s >> 3);
+      board.querySelector(`rect[x="${x}"][y="${y}"]`).after(svg("rect", { x, y, width: 1, height: 1, class: "mark" }));
     }
     board.setAttribute("aria-label", board.dataset.label);
   });
