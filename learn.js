@@ -130,7 +130,8 @@
       drawBoard(board, ply);
       first.disabled = prev.disabled = !at;
       next.disabled = done;
-      open.href = "/tables?fen=" + encodeURIComponent(plies[0].fen) + (line.accrual ? "&accrual=" + line.accrual : "");
+      const shown = puzzle ? ply : plies[0], held = !puzzle || !at ? line.accrual : ply.before && (ply.before[0] < 0 ? "-" : "") + gText(ply.before);
+      open.href = "/tables?fen=" + encodeURIComponent(shown.fen) + (held ? "&accrual=" + held : "");
       moves.textContent = (white ? "White" : "Black") + " has " + ply.n + (ply.check ? ", in check" : "");
       accrual.textContent = has(ply.now);
       final.textContent = (ply.final[0] > 0 ? "White" : "Black") + " gets " + gText(ply.final) + (!ply.in ? ": reached" : " in " + plural(ply.in, "move"));
@@ -207,6 +208,10 @@
         picked = "";
         drawPicked();
         return;
+      }
+      if (ply.ends && ply.ends[move[2]]) {                           // several last moves are right: show the one which was played
+        const line = lines[name], last = { ...line.plies[at + 1], fen: ply.ends[move[2]], from: move[0], dest: move[1], san: move[2] };
+        lines[name] = { ...line, plies: [...line.plies.slice(0, -1), last] };
       }
       const answer = lines[name].plies[at + 1];
       if (move[0] === answer.from && move[1] === answer.dest) {

@@ -78,6 +78,15 @@ LINES = {
         "5 legal moves: G5.5.",
         "Again the only move.",
         "3 legal moves: G3.5. Black can now escape to the middle of the board, but what White has secured stays."]),
+    "pawn": ("8/4k3/8/3KP3/8/8/8/8 w", None, "e6 Ke8 Kd6 Kd8 e7+ Ke8 Ke6", [
+        "A pawn with the black king in front of it: the typical draw in normal chess. White can't force a promotion, but it can force a stalemate.",
+        "The pawn goes forward. Black has 4 legal moves: G4.5.",
+        "Straight back, the only good move. The 3 others let the pawn promote, and lose to a mate.",
+        "The king goes next to its pawn. Black has 2 legal moves: G2.5.",
+        "Black faces the white king, as the books say. Kf8 would lose to a mate.",
+        "A pawn move is a reset, so the G2.5 is gone. But Black now has 2 legal moves and is in check: G2.0.",
+        "In front of the pawn again. Kc8 would lose to a mate.",
+        "Stalemate: no legal move, not in check. G0.5. In normal chess this saves Black, here it is the second best result for White."]),
     "none": ("8/8/8/8/8/kn1K4/3N4/8 w", None, "Nc4+", [
         "No accrual from earlier moves: White only concedes the G12.5 of its own 12 legal moves. What can it force?",
         "Check, and Black has only 3 legal moves: G3.0. That is the best White can get."]),
@@ -160,27 +169,27 @@ LINES = {
         "The bishop has to block the check, and it is pinned.",
         "The rook makes a waiting move along the 8th rank, and keeps the pin. Black has no legal move: this stalemate is what saves it in normal chess. Here it is G0.5, the next best thing to a mate."]),
     # The page /puzzles
+    "kb-stale": ("2b5/8/8/6R1/8/8/8/k2K4 w", None, "Kc2 Be6 Ra5+ Ba2 Kc1", [
+        "Rook against bishop, a draw in normal chess. White can't force a mate, but a stalemate is the second best result.",
+        "The king shuts Black in the corner, and threatens mate with Ra5+.",
+        "The only defence: the bishop gets ready to block on a2. The 7 other moves lose to a mate in 1 or 2 moves.",
+        "The check comes anyway.",
+        "The only legal move, and the bishop is pinned now.",
+        "White just waits, and Black can't move: its bishop is pinned, and its king has no square left. Stalemate: G0.5. Kc1 and any rook move along the a-file which keeps the pin are equally good."]),
     "kb-1": ("R7/8/8/8/8/8/8/1K2kb2 w", None, "Kc2 Kf2 Rf8+ Ke2 Re8+", [
-        "Rook against bishop, a draw in normal chess. The black king is on the edge, next to its own bishop.",
+        "Rook against bishop again, and a draw in normal chess. The black king is on the edge, next to its own bishop.",
         "The king comes closer first, and takes d1 and d2 away. Any other move only gets G4.0 or worse.",
         "Kf2, Ke2, Bg2, Be2 and Bb5 all hold White to G2.0. The 4 other moves are worse.",
         "First check: the black king must not get away to the kingside. Black has 6 legal moves: G6.0.",
         "Ke1 is as good. The 4 other moves allow G1.0 or a mate.",
         "Second check. The white king holds d1, d2 and d3, and the bishop blocks f1: only f2 and f3 are left, G2.0."]),
-    "kb-2": ("4k3/2K5/8/1b6/8/5R2/8/8 w", None, "Kd6 Bc4 Rc3 Bg8 Rc8+", [
-        "Rook against bishop again, still a draw in normal chess. The black king is on the edge, and the bishop has to protect it alone.",
-        "The king takes d7 and e7 away from the black king. Any other move only gets G2.0 or worse.",
-        "Ba4 and Ba6 are as good. The 6 other moves lose to a mate.",
-        "The rook attacks the bishop, and gets ready for a check on c8.",
-        "Ba2 is as good. Ba6 and Bb5 allow a stalemate, and the 10 other moves lose to a mate.",
-        "Check. The white king holds d7 and e7, and only Kf7 is left: G1.0."]),
     "kn-1": ("8/3R4/8/7k/8/8/3K2n1/8 w", None, "Rg7 Nf4 Ke3 Ng6 Rh7+", [
         "Rook against knight, a draw in normal chess. The black king is on the edge, and its knight is nearly out of moves.",
         "The rook takes the g-file away from the king, and attacks the knight. Any other move only gets G3.0 or worse.",
         "Nh4 would allow G1.0, and the 4 other moves lose to a mate.",
         "The king attacks the knight again.",
         "Back to its king. The other moves allow G1.0 or a mate.",
-        "The knight is attacked, but taking it with Rxg6 would only get G5.5. The check is better: the knight blocks g6, and only Kg4 and Kg5 are left, G2.0."]),
+        "Now the check gets the G2.0."]),
     "kn-2": ("6R1/8/8/8/8/8/1K1n4/4k3 w", None, "Kc3 Ne4+ Kd4 Nf2 Rg1+", [
         "Rook against knight again, and a draw in normal chess. The knight protects its king for now.",
         "The king attacks the knight. Any other move only gets G3.0 or worse.",
@@ -225,7 +234,7 @@ LINES = {
         "The white king holds b7 and b8, the rook holds the a-file, and only Kb6 is left: G1.0, one move sooner."]),}
 
 # Lines where the reader looks for the moves of the side which starts: all the choices are saved there, with their results
-PUZZLES = {"kb-1", "kb-2", "kn-1", "kn-2", "kn-3", "march", "march-2", "gift"}
+PUZZLES = {"kb-stale", "kb-1", "kn-1", "kn-2", "kn-3", "march", "march-2", "gift"}
 
 
 def g_of(score):
@@ -270,9 +279,14 @@ def make(base, name, fen, accrual, expected, comments):
         ply = {"fen": pos.fen(), "n": a["mobility"], "check": a["check"], "now": value(now, pos.white),
                "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
                "to": sorted({m["to"] for m in a["moves"]})}
+        if i:
+            ply["before"] = value(acc, pos.white)                  # the accrual to open this position with in the tablebase
         if name in PUZZLES and not last and i % 2 == 0:
             ply["tries"] = [[m["from"], m["to"], m["san"], value(m["score"], pos.white), m["score"] == a["score"], answer(base, m)] for m in a["moves"] if m["promotion"] in ("", "Q")]
-            if sum((m["score"], m["dto"]) == (a["score"], a["dto"]) for m in a["moves"]) != 1:
+            best = [m for m in a["moves"] if (m["score"], m["dto"]) == (a["score"], a["dto"])]
+            if len(best) > 1 and i == len(sans) - 1:               # the last move: all the best ones are right
+                ply["ends"] = {m["san"]: m["fen"] for m in best}
+            elif len(best) != 1:
                 sys.exit(f"{name}: more than one best move after {i} half-moves")
         if i:
             ply.update({k: moves[i - 1][k] for k in ("san", "from")}, dest=moves[i - 1]["to"])
