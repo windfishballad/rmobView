@@ -36,7 +36,7 @@ dt { color: var(--soft); flex: 0 0 8em; } dd { margin: 0; font-variant-numeric: 
 .done dl div:nth-child(3) dd { color: var(--accent); font-weight: 650; }
 .list { display: flex; flex-wrap: wrap; gap: 2px; align-items: baseline; } .list span { color: var(--soft); padding: 0 1px 0 6px; }
 .demo .list button { border: 0; background: none; padding: 2px 7px; } .demo .list .now { background: var(--accent); color: var(--onAccent); }
-.text { margin: 0; } .said { display: grid; gap: 8px; } .play { cursor: pointer; }
+.text { margin: 0; } .said { display: grid; gap: 8px; } .play { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .play * { pointer-events: none; }
 .task { margin: 0; font-weight: 600; color: var(--accent); } .task:empty { display: none; } .task.wrong { color: var(--wrong); }
 .scroll { overflow-x: auto; width: fit-content; max-width: 100%; margin: 0 0 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 table { border-collapse: collapse; font-size: 15px; }

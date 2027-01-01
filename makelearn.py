@@ -214,7 +214,7 @@ LINES = {
     "gift": ("2K5/8/Pk6/8/8/8/4R3/1r6 w", None, "a7 Rf1 Rb2+ Kxa7 Ra2+", [
         "The pawn is attacked, and this is a draw in normal chess. White can force G1.0 in 3 moves.",
         "White gives its last pawn away, as a bait. Any other move only gets G4.0 or worse.",
-        "Black gets ready to answer a8=Q with Rf8+, which wins the queen.",
+        "Black gets ready to answer a8=Q with Rf8+, which wins the queen. (Kxa7 is worse: it concedes G1.0 in 1 move, after Ra2+.)",
         "So White doesn't promote. The check leaves 5 legal moves, and 4 of them lose to a mate.",
         "The only good one: Black has to take the pawn, and its king is on the edge.",
         "The white king holds b7 and b8, the rook holds the a-file, and only Kb6 is left: G1.0."]),
@@ -235,6 +235,12 @@ def g_of(score):
 def value(score, white):
     """From White's side, as [1 or -1, G], or None"""
     return [1 if (score > 0) == white else -1, g_of(score)] if score else None
+
+
+def answer(base, move):
+    """The best answer to a move, or "" after a mate or a stalemate"""
+    moves = base.analyse(tables.Position.parse(move["fen"]), move["accrual"])["moves"]
+    return moves[0]["san"] if moves else ""
 
 
 def make(base, name, fen, accrual, expected, comments):
@@ -265,7 +271,7 @@ def make(base, name, fen, accrual, expected, comments):
                "final": value(a["score"], pos.white), "in": a["dto"], "text": comment,
                "to": sorted({m["to"] for m in a["moves"]})}
         if name in PUZZLES and not last and i % 2 == 0:
-            ply["tries"] = [[m["from"], m["to"], m["san"], value(m["score"], pos.white), m["score"] == a["score"]] for m in a["moves"] if m["promotion"] in ("", "Q")]
+            ply["tries"] = [[m["from"], m["to"], m["san"], value(m["score"], pos.white), m["score"] == a["score"], answer(base, m)] for m in a["moves"] if m["promotion"] in ("", "Q")]
             if sum((m["score"], m["dto"]) == (a["score"], a["dto"]) for m in a["moves"]) != 1:
                 sys.exit(f"{name}: more than one best move after {i} half-moves")
         if i:

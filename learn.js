@@ -38,7 +38,7 @@
     return;
   }
 
-  function drawBoard(board, ply, targets) {                        // targets: only these dots, for the piece which is chosen
+  function drawBoard(board, ply, targets, drag) {                  // targets: only these dots, for the piece which is chosen; drag: it follows the pointer
     const b = readBoard(ply.fen), white = isWhite(ply.fen);
     const king = ply.check ? b.indexOf(white ? "K" : "k") : -1;
     const marks = ply.from ? [squareOf(ply.from), squareOf(ply.dest)] : [];
@@ -52,9 +52,10 @@
       const text = dark ? "onDark" : "onLight";
       if (y === 7) svg("text", { x: x + 0.95, y: 7.95, class: text, "text-anchor": "end" }, board).textContent = "abcdefgh"[x];
       if (x === 0) svg("text", { x: 0.05, y: y + 0.21, class: text }, board).textContent = 8 - y;
-      if (b[s]) svg("use", { ...box, href: "#" + (b[s] < "a" ? "w" : "b") + b[s].toUpperCase() }, board);
+      if (b[s]) svg("use", { ...box, href: "#" + (b[s] < "a" ? "w" : "b") + b[s].toUpperCase(), opacity: drag && drag.from === s ? 0.3 : 1 }, board);
       if (dots.includes(s)) svg("circle", { cx: x + 0.5, cy: y + 0.5, r: b[s] ? 0.44 : 0.15, class: b[s] ? "ringTo" : "dotTo" }, board);
     }
+    if (drag) svg("use", { x: drag.x - 0.5, y: drag.y - 0.5, width: 1, height: 1, href: "#" + (b[drag.from] < "a" ? "w" : "b") + b[drag.from].toUpperCase() }, board);
     board.setAttribute("aria-label", "Chess board, " + (white ? "White" : "Black") + " to play: " + ply.fen.split(" ")[0]);
   }
 
@@ -74,7 +75,7 @@
     // data-puzzle: the moves are hidden, the reader plays those of the side which starts
     // data-choices="label|name:label@2|...": lines to compare with the first one, and the move where they start to differ
     const tabs = demo.dataset.lines.split("|").map(t => t.split(":")), roles = "roles" in demo.dataset, puzzle = "puzzle" in demo.dataset;
-    let name = tabs[0][0], at = 0, seen = 0, solved = !puzzle, picked = "", timer = 0;
+    let name = tabs[0][0], at = 0, seen = 0, solved = !puzzle, picked = "", drag = null, onPiece = false, timer = 0;
     demo.replaceChildren();
     const row = el("div", null, demo, "tabs");
     row.hidden = tabs.length < 2;
@@ -118,6 +119,7 @@
       const line = lines[name], plies = line.plies;
       clearTimeout(timer);
       picked = "";
+      drag = null;
       at = Math.max(0, Math.min(to, plies.length - 1));
       const ply = plies[at], white = isWhite(ply.fen), done = at === plies.length - 1;
       seen = Math.max(seen, at);
@@ -144,7 +146,7 @@
       say(ply);
       if (task) {
         task.className = "task";
-        task.textContent = solved ? (done ? "Solved." : "") : ply.tries ? "Your move: choose a piece, then a square. Or press → to see the move." : "Right!";
+        task.textContent = solved ? (done ? "Solved." : "") : ply.tries ? "Your move: drag a piece, or choose it and then its square. Or press → to see the move." : "Right!";
       }
       board.classList.toggle("play", puzzle && !!ply.tries);
       list.replaceChildren();
@@ -158,15 +160,52 @@
         b.onclick = () => { go(i); list.querySelector(".now").focus(); };
       });
     }
-    if (puzzle) board.addEventListener("click", e => {
+    const pointer = e => {
+      const box = board.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * 8, y = (e.clientY - box.top) / box.height * 8;
+      return { x, y, square: x >= 0 && x < 8 && y >= 0 && y < 8 ? "abcdefgh"[Math.floor(x)] + (8 - Math.floor(y)) : "" };
+    };
+    const targetsOf = square => (lines[name].plies[at].tries || []).filter(t => t[0] === square).map(t => t[1]);
+    const drawPicked = () => {
       const ply = lines[name].plies[at];
-      if (!ply.tries) return;
-      const box = board.getBoundingClientRect(), x = Math.floor((e.clientX - box.left) / box.width * 8), y = 7 - Math.floor((e.clientY - box.top) / box.height * 8);
-      const square = "abcdefgh"[x] + (y + 1), move = ply.tries.find(t => t[0] === picked && t[1] === square);
+      drawBoard(board, picked ? { ...ply, from: picked, dest: picked } : ply, picked ? targetsOf(picked) : null, drag && drag.moved ? drag : null);
+    };
+    if (puzzle) {
+      // Only a touch on a piece which can move is kept from scrolling the page
+      board.addEventListener("touchstart", e => { if (e.cancelable && targetsOf(pointer(e.changedTouches[0]).square).length) e.preventDefault(); }, { passive: false });
+      board.addEventListener("pointerdown", e => {
+        if (!e.isPrimary || e.button) return;
+        const { square, x, y } = pointer(e);
+        onPiece = targetsOf(square).length > 0;
+        if (!onPiece) return;
+        drag = { from: squareOf(square), x, y, x0: e.clientX, y0: e.clientY, moved: false, again: picked === square };
+        picked = square;
+        board.setPointerCapture(e.pointerId);
+        drawPicked();
+      });
+      board.addEventListener("pointermove", e => {
+        if (!drag || !e.isPrimary) return;
+        Object.assign(drag, pointer(e));
+        drag.moved = drag.moved || Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6;
+        if (drag.moved) drawPicked();
+      });
+      board.addEventListener("pointerup", e => {
+        if (!drag || !e.isPrimary) return;
+        const d = drag, { square } = pointer(e);
+        drag = null;
+        if (d.moved && square !== picked) play(square);
+        else {
+          if (d.again && !d.moved) picked = "";
+          drawPicked();
+        }
+      });
+      board.addEventListener("pointercancel", () => { if (drag) { drag = null; picked = ""; drawPicked(); } });
+      board.addEventListener("click", e => { if (!onPiece && picked) play(pointer(e).square); });
+    }
+    function play(square) {                                          // the chosen piece goes to this square
+      const ply = lines[name].plies[at], move = (ply.tries || []).find(t => t[0] === picked && t[1] === square);
       if (!move) {
-        const targets = ply.tries.filter(t => t[0] === square).map(t => t[1]);
-        picked = targets.length ? square : "";
-        drawBoard(board, picked ? { ...ply, from: picked, dest: picked } : ply, picked ? targets : null);
+        picked = "";
+        drawPicked();
         return;
       }
       const answer = lines[name].plies[at + 1];
@@ -178,10 +217,10 @@
       }
       picked = "";
       drawBoard(board, ply);
-      const [, , san, [side, g], slower] = move, mine = (side > 0) === isWhite(ply.fen);
+      const [, , san, [side, g], slower, reply] = move, mine = (side > 0) === isWhite(ply.fen);
       task.className = "task wrong";
-      task.textContent = san + (slower ? " also gets " + gText([side, g]) + ", but it takes longer" : mine ? " only gets " + gText([side, g]) : !g ? " loses to a mate" : " lets " + (side > 0 ? "White" : "Black") + " get " + gText([side, g])) + ". Try again.";
-    });
+      task.textContent = san + (slower ? " also gets " + gText([side, g]) + ", but it takes longer" : mine ? " only gets " + gText([side, g]) : !g ? " loses to a mate" : " lets " + (side > 0 ? "White" : "Black") + " get " + gText([side, g])) + (reply ? " (…" + reply + ")" : "") + ". Try again.";
+    }
     demo.addEventListener("keydown", e => {
       const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: Infinity }[e.key];
       if (to === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
