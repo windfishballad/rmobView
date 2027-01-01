@@ -11,6 +11,8 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 12px 20px; }
 header b { font-size: 18px; flex: 1; }
+header nav { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 -9px; font-size: 15px; }
+header nav a { padding: 4px 9px; border-radius: 6px; } header nav a[aria-current] { background: var(--accent); color: var(--onAccent); text-decoration: none; }
 main { max-width: 860px; margin: 0 auto; padding: 12px 20px 40px; }
 h1 { font-size: 32px; line-height: 1.15; margin: 12px 0 16px; }
 h2 { font-size: 25px; line-height: 1.2; margin: 52px 0 12px; }

@@ -37,7 +37,7 @@ PAGES = {
 }
 LIBRARY = HERE.parent / "rmobProbe" / "librmobprobe.so"
 FOLDERS = "/mnt/ssd-0/rMob:/mnt/ssd-1/dto:/mnt/ssd-1/xtra"
-DOWNLOAD = b'<a href="/download/">Download the tables</a>'
+DOWNLOAD = b'<a href="/download/">Download</a>'
 RATE, BURST = 8, 60           # public site: positions by second for each visitor
 LINE_COST, LINES = 20, 2      # a best line counts as many positions, and only a few are made at the same time
 visitors, lines = {}, {}

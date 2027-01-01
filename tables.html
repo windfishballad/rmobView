@@ -16,6 +16,8 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 12px 20px; }
+header nav { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 -9px; font-size: 15px; }
+header nav a { padding: 4px 9px; border-radius: 6px; } header nav a[aria-current] { background: var(--accent); color: var(--onAccent); text-decoration: none; }
 h1 { font-size: 18px; margin: 0; flex: 1; } h2 { font-size: 15px; margin: 0; }
 a { color: var(--accent); }
 button, select, input { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
@@ -57,7 +59,7 @@ footer { padding: 0 20px 20px; color: var(--soft); font-size: 13px; }
 </head>
 <body>
 <div id="pieces" hidden></div>
-<header><h1>Reset mobility tablebases</h1><a href="/learn">How it works</a><a href="/scoring">Scoring</a><!--download--></header>
+<header><h1>Reset mobility tablebases</h1><nav aria-label="Pages of the site"><a href="/tables" aria-current="page">Tablebases</a><a href="/learn">How it works</a><a href="/endgames">Endgames</a><a href="/puzzles">Puzzles</a><a href="/scoring">Scoring</a><!--download--></nav></header>
 <main>
   <section>
     <svg id="board" viewBox="0 0 8 8" role="img" aria-label="Chess board"></svg>
