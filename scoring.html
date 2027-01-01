@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset mobility in computer and human chess</title>
+<meta name="description" content="Why chess games could be scored with reset mobility: what it changes for openings and draws, tested on thousands of engine games, and how komi works.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="learn.css">
+<style>
+.chart { --panel: #4a7763; --white: #fff; --black: #0c1512; --grid: #6b9482; --quiet: #e4efe9; --draw: #a9c4b7;
+  margin: 18px 0 26px; padding: 16px; background: var(--panel); color: #fff; border-radius: 8px; }
+.chart .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 4px 24px; }
+.chart .title { font-weight: 650; font-size: 18px; line-height: 1.3; } .chart .title small { display: block; font-size: 14px; font-weight: 400; color: var(--quiet); }
+.chart .now { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart .now small { display: block; font-size: 14px; font-weight: 400; color: var(--quiet); margin-top: 3px; }
+.sides { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 12px 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.plot { position: relative; height: 290px; margin: 0 0 46px 34px; border-bottom: 1.5px solid var(--quiet); }
+.plot .line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); } .plot .line span { position: absolute; right: calc(100% + 5px); top: -9px; font-size: 12px; line-height: 18px; color: var(--quiet); }
+.plot .half { z-index: 2; border-top: 2px dashed #ffd23f; }
+.cols { position: absolute; inset: 0; display: flex; }
+.col { flex: 1; position: relative; } .col i { position: absolute; left: max(1px, 8%); right: max(1px, 8%); bottom: 0; height: 0; background: var(--white); transition: height .6s cubic-bezier(.3,.7,.3,1), bottom .6s cubic-bezier(.3,.7,.3,1), opacity .3s; }
+.hist .col i { border-radius: 3px 3px 0 0; } .col.b i { background: var(--black); } .col.b0 { border-left: 1px dashed var(--quiet); }
+.col i.d { background: var(--draw); } .col i.l { background: var(--black); } .col.few i { opacity: .45; }
+.col b { position: absolute; left: -8px; right: -8px; text-align: center; font-size: 12px; line-height: 16px; transition: bottom .6s cubic-bezier(.3,.7,.3,1); font-variant-numeric: tabular-nums; }
+.col em { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-style: normal; font-size: 12px; white-space: nowrap; }
+.col.cut i::after { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 6px; background: var(--panel); transform: skewY(-12deg); }
+.col:hover i { outline: 2px solid #ffd23f; outline-offset: -1px; }
+.ax { position: absolute; top: calc(100% + 25px); font-size: 13px; color: var(--quiet); }
+.tip { position: absolute; z-index: 3; top: 4px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 4px 10px; border-radius: 6px; background: var(--black); font-size: 14px; pointer-events: none; } .tip:empty { display: none; }
+.run { display: flex; gap: 12px; align-items: center; } .run input { flex: 1; height: 40px; accent-color: #ffd23f; }
+.run button { font: inherit; font-weight: 600; min-width: 5.5em; min-height: 40px; color: var(--black); background: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+.chart :focus-visible { outline-color: #ffd23f; outline-offset: 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; } .key span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 2px; background: var(--c); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0 24px; }
+.two .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; } .two h4 { margin: 0 0 6px; font-size: 16px; }
+.two svg { display: block; width: 100%; } .two text { font-size: 12px; fill: var(--soft); } .two .g { stroke: var(--line); } .two .fit { stroke: var(--accent); stroke-width: 2; }
+.two circle { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); } .two circle:hover { fill-opacity: 1; } .two .said { min-height: 3.1em; font-size: 14px; color: var(--soft); margin: 6px 0 0; display: block; }
+.note { font-size: 14px; color: var(--soft); }
+@media (max-width: 680px) { .two { grid-template-columns: minmax(0, 1fr); } .chart { padding: 12px; margin-inline: -8px; } .plot { height: 240px; margin-left: 30px; } .col b { display: none; } .col.big b { display: block; font-size: 11px; } .col:not(.key1) em { display: none; } .chart .now { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .col i, .col b { transition: none; } }
+</style>
+</head>
+<body>
+<header><b>Reset mobility</b><a href="/learn">How it works</a><a href="/tables">Tablebases</a></header>
+<main>
+<h1>Reset mobility in computer and human chess</h1>
+
+<h2>1. Making the main lines worth playing again</h2>
+<p>Between top engines, a chess game from a normal opening ends in a draw. To get wins at all, engine tournaments start from biased openings, where one side already has an advantage of about +1 by Stockfish's evaluation. The main lines, which are the best moves for both sides, have become unplayable in computer chess. With computer preparation, human chess is going the same way.</p>
+<p><strong>Reset mobility is not a chess variant.</strong> The rules, the pieces and the moves are those of normal chess, and mate is still the best result. Only the scoring goes further: when nobody can mate, <a href="/learn">the side which left its opponent with the fewest legal moves</a> gets a little more than half a point. Mate is G0.0, stalemate G0.5, then come G1.0, G1.5 and so on, closer and closer to a draw.</p>
+<p>This makes optimal play narrower. A move which is optimal for reset mobility is also optimal for chess, but not the other way round: among the moves which hold a draw, or keep a position drawn, some are better than others. So:</p>
+<ul>
+<li><strong>Draws are worth fighting for until the end.</strong> A drawn position still has a better and a worse side.</li>
+<li><strong>Endgame technique has to be more precise.</strong> It is not enough to know that an endgame is a draw. <a href="/endgames">Some textbook defences</a> concede more than they have to.</li>
+<li><strong>An attack on the king pays, even without a mate.</strong> A king which is driven into a corner and has few moves left costs its owner points.</li>
+</ul>
+
+<h3>Does it reward the right side?</h3>
+<p>A finer score is only useful if it goes to the side which deserves it. In the endgame, the tablebases can tell. Take all the positions with up to 5 men which are draws in normal chess, and where one side has more material: the side with more material gets the better result in <strong><span data-v="tables">79%</span></strong> of them. That is the side which a human, or an engine without tablebases, would call the one pressing for a win.</p>
+<p>Is it also true of the middlegame? There, the side “with the advantage” in a position which is a draw with perfect play is the one which strong players and engines prefer. If that side usually gets the better result, then scoring games with reset mobility is a good way to make main lines great again, in computer and in human chess.</p>
+<p>This can be tested. mobFish and mobLa are versions of Stockfish and Leela which play for reset mobility, and they have played many games against themselves to generate training data. We took the position of each game early in the middlegame, after 16 to 19 half-moves, and gave it to the <em>normal</em> Stockfish and the <em>normal</em> Leela. They play classical chess and know nothing of reset mobility, so their evaluation measures what we usually call an advantage. Then we looked at how the game ended.</p>
+<p>Each column is a final result, from a mate by White on the left to a mate by Black on the right. Press Play, and the evaluation goes up by a quarter of a pawn every second, or move the slider:</p>
+<div class="chart hist" data-games="mobfish"></div>
+<div class="chart hist" data-games="mobla"></div>
+<p class="note">Share of the games in %. Columns above 50% are cut, with their value on top. From the evaluated position on, both engines always play the move they think best.</p>
+<p>The results move from one side to the other together with the evaluation, and not only the mates. In this table, all the games which ended with a mate are left out. Only the ones which classical chess would call a draw remain:</p>
+<div class="scroll"><table id="preferred"><tr><th rowspan="2">Evaluation</th><th colspan="2">The preferred side gets the better result<br>(mates excluded)</th></tr><tr class="sub"><th>mobFish games,<br>normal Stockfish</th><th>mobLa games,<br>normal Leela</th></tr></table></div>
+<p>With an evaluation close to 0 there is hardly an advantage to reward, and the result is close to a coin toss. The clearer the advantage, the more often it is rewarded, although classical chess would only call the game a draw.</p>
+<p>The link is much stronger in the games of mobFish. One reason is that mobFish is currently the stronger reset mobility player of the two, so it is better at keeping an advantage until the end. mobLa also played these games with a fast setting, and the better side of a draw often still changes late in the game. Besides, most of its openings are close to even.</p>
+<p class="note">mobFish and mobLa were made from Stockfish and Leela, so the players and the judges are related. What the test shows is that the usual idea of an advantage also leads to a good result with reset mobility.</p>
+
+<h2>2. Reset mobility points</h2>
+<p>To be used in a tournament, a result has to be turned into points. The side which secures G gets <strong>0.5 + 0.5 × 2<sup>−2G</sup></strong>, and its opponent the rest. Each step of half a G halves what is left above a draw:</p>
+<div class="scroll"><table>
+<tr><th>Result</th><th>G0.0<br>mate</th><th>G0.5<br>stalemate</th><th>G1.0</th><th>G1.5</th><th>G2.0</th><th>G3.0</th><th>G4.0</th></tr>
+<tr><td>Who secures it</td><td>1</td><td>0.75</td><td>0.625</td><td>0.563</td><td>0.531</td><td>0.508</td><td>0.502</td></tr>
+<tr><td>Opponent</td><td>0</td><td>0.25</td><td>0.375</td><td>0.438</td><td>0.469</td><td>0.492</td><td>0.498</td></tr>
+</table></div>
+<p>It is a natural extension of the usual score: a mate is still worth 1 – 0, and a game where nobody got anywhere is still almost ½ – ½. It also extends an older proposal, to score a stalemate 0.75 – 0.25. The spirit is the same, but that proposal accomplishes much less, because stalemates are rare: they end only <span data-v="stale-fish">1.5%</span> of the mobFish games and <span data-v="stale-leela">1%</span> of the mobLa games above, although these engines play for them.</p>
+
+<h3>The points follow the evaluation</h3>
+<p>An evaluation can be read as an expected score between 0 and 1: a win counts 1 and a draw 0.5. Leela gives it directly (its Q), and for Stockfish we use its own model of wins, draws and losses. These are the same games as above, grouped by the expected score of White in <em>normal</em> chess, with the average of the reset mobility points which White got:</p>
+<div class="two"><div class="card" data-fit="mobfish"></div><div class="card" data-fit="mobla"></div></div>
+<p>And this is how closely the evaluation and the points of the single games are related, for three ways of scoring the same games (correlation: 0 is no relation, 1 a perfect one):</p>
+<div class="scroll"><table id="ways"></table></div>
+<p>In both sets, the reset mobility points follow the evaluation more closely than the other two scorings. The gain is largest for mobFish in the openings within half a pawn of equality, which is where the main lines are. Scoring only stalemates differently changes much less.</p>
+
+<h2>3. Komi</h2>
+<p>In the game of Go, the second player gets a compensation called komi. Reset mobility makes the same thing possible in chess. Before the game, a number is fixed, for instance <strong>komi 3.25, given by White</strong>. White then has to secure a result better than G3.25, that is G3.0 or lower, and wins the game if it does. Otherwise Black wins.</p>
+<ul>
+<li>With a komi in quarters, such as 3.25 or 3.75, a draw is impossible. With 3.0 or 3.5, White can get exactly the komi, and that is a draw.</li>
+<li>A low komi is hard to make, a high one is easy. With a komi of 0.25, only a mate is enough, and everything else is a win for Black.</li>
+<li>The result is a plain win or loss again, as in normal chess, but from any opening. Instead of looking for a biased opening, one can take a main line and choose the komi which makes it an even fight.</li>
+</ul>
+<p>mobFish and mobLa have also played games with a komi, always given by White. Each column is a komi, and its white part is how often White made it. The evaluation is again that of the normal engine in the opening:</p>
+<div class="chart" data-komi="mobfish"></div>
+<div class="chart" data-komi="mobla"></div>
+<p class="note">Faded columns have fewer than 20 games. No random moves are played after the evaluated position.</p>
+<p>Where the white part crosses the yellow line, the komi is fair: both sides have the same chances. The better White's position, the lower the fair komi. An opening which is nearly equal needs a high komi, because neither side can expect much from it, and a clear advantage needs a low one.</p>
+
+<p class="note" style="margin-top:36px">Data of <span data-v="date">January 2027</span>, updated as more games are played.</p>
+<footer>Reset mobility was invented by Aloril of the TCEC: see <a href="https://wiki.chessdom.org/R-Mobility">R-Mobility</a> on the TCEC wiki. Games by <a href="https://github.com/windfishballad">mobFish and mobLa</a>, made from <a href="https://stockfishchess.org">Stockfish</a> and <a href="https://lczero.org">Leela Chess Zero</a>.</footer>
+</main>
+<script src="scoring.js"></script>
+</body>
+</html>

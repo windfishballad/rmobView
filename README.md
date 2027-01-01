@@ -23,6 +23,10 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 
 http://localhost:8000/learn explains reset mobility and how the tables are made, with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for. http://localhost:8000/endgames shows two famous endgames in the same way, with the same script and file, and http://localhost:8000/puzzles has positions where the reader plays the moves on the board (`data-puzzle`).
 
+### Scoring chess with reset mobility
+
+http://localhost:8000/scoring explains what reset mobility can do for computer and human chess, with graphs of games of mobFish and mobLa: results and points against the evaluation of the normal Stockfish and Leela, and games with a komi. The numbers are in `scoring.json`, made by `python3 makescoring.py FOLDER > scoring.json`. Run it again when there are more games: the page needs no other change.
+
 ### Public site
 
 `public/install.sh` puts the tablebase page, the explanations and the downloads on the internet:
