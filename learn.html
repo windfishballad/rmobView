@@ -66,6 +66,18 @@
 </ul>
 <p>This needs more memory. For mates alone, a score and a distance take 3 bytes for each position. This solver uses 13: two scores and two distances, one for each side of the accrual, the G conceded by the position itself, the best result available through a reset, and some bookkeeping.</p>
 
+<h3>How are the tables independently verified?</h3>
+<p>A mistake in the solver could give wrong values which look perfectly normal. So a separate program, <a href="https://github.com/windfishballad/rmob-verify">rmob-verify</a>, checks the finished tables. It doesn't use the solver, and doesn't work backwards. It only asks whether each value agrees with those one move later. For every position, and for every accrual which either side could have, it:</p>
+<ul>
+<li>lists all the legal moves;</li>
+<li>looks up the result after each of them in the tables, as an engine would;</li>
+<li>checks that the result of the position is the one of the best move, or the accrual if that is what stands.</li>
+</ul>
+<p>Results alone would not be enough. Two wrong positions could each be justified by the other, in a circle. So the program checks the distances too, the number of moves needed to get the result. They get shorter along the best line, so each result leads back to a position where it is really there, and a circle is impossible.</p>
+<p>The program reads the same compressed files as an engine, so a damaged file would be found as well.</p>
+<p>It still shares some code with the solver: the rules for moving the pieces, and the numbering of the positions. The moves were therefore also compared with those of Stockfish, in every position with up to 5 men: more than 400 billion legal moves, without a difference.</p>
+<p>All 146 tables with up to 5 men passed, for results and distances. The check of the 365 tables with 6 men is still running (January 2027), without an error so far.</p>
+
 <h3>What an engine needs</h3>
 <p><strong>To reach a position of the tablebase cardinality</strong> (one with few enough men to be in the tables), one value for each position is enough. An engine which searches a game with more men can only get there by a capture. That is a reset, so there is no accrual from earlier moves, and the best result from there is all it needs. If the game were adjudicated at that point, nothing else would have to be stored.</p>
 <p><strong>To play on once the tablebase cardinality is reached,</strong> it isn't. The accrual builds up with each move, and as we saw, it can change both the result and the best move. The engine needs the result for every accrual better than what the position itself concedes. A worse one is replaced at once by the position's own G, so it never matters. For the position above, where White has 12 legal moves and concedes G12.5:</p>
