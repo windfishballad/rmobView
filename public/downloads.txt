@@ -1,0 +1,16 @@
+Reset mobility tablebases, https://rmob.ai
+
+Copyright (C) windfishballad
+
+The files of the folders rmob, dto and xtra, and SHA256SUMS, are free: you can
+use, change and share them, for any purpose, under the MIT license, which is in
+LICENSE.txt. They come without any warranty.
+
+They are made by rmobTB:            https://github.com/windfishballad/rmobTB
+To read them, use rmobProbe:        https://github.com/windfishballad/rmobProbe
+
+rmob: the scores    dto: the distances    xtra: the scores with a prior accrual
+To check the files: sha256sum -c SHA256SUMS
+
+Reset mobility was invented by Aloril of the TCEC:
+https://wiki.chessdom.org/R-Mobility

@@ -32,6 +32,8 @@ install -d -m 755 $SITE
 install -m 644 "$HERE"/{server.py,tables.py,tables.html,tables.js,learn.html,endgames.html,puzzles.html,scoring.html,scoring.js,scoring.json,learn.css,learn.js,learn.json,pieces.svg,stats.json} $SITE/
 install -m 755 "$LIBRARY" $SITE/librmobprobe.so
 ln -sfn "$PUBLIC" $SITE/download
+install -m 644 "$HERE/LICENSE" "$PUBLIC/LICENSE.txt"
+install -m 644 "$HERE/public/downloads.txt" "$PUBLIC/README.txt"
 
 install -m 644 "$HERE/public/rmobtables.service" /etc/systemd/system/rmobtables.service
 { echo "$MARK"; sed "s/^DOMAIN /$DOMAINS /" "$HERE/public/Caddyfile"; } > /etc/caddy/Caddyfile

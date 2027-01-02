@@ -37,4 +37,8 @@ http://localhost:8000/scoring explains what reset mobility can do for computer a
 
 It installs [Caddy](https://caddyserver.com), which handles HTTPS, copies the site to `/opt/rmobtables`, runs it as a system service with its own user, and opens ports 80 and 443. Run it again to update the site. After adding tables, run `public/publish.sh`, then `sudo systemctl restart rmobtables`. To take it down: `sudo systemctl disable --now caddy rmobtables`.
 
-`pieces.svg` comes from cutechess (C. Burnett and others, CC BY-SA 3.0).
+## License
+
+MIT, see [LICENSE](LICENSE), for the code, the text of the pages, the tablebases and the other data. `public/install.sh` puts the license next to the downloads too.
+
+`pieces.svg` has another license: it comes from cutechess (C. Burnett and others, CC BY-SA 3.0).
