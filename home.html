@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset mobility chess: rules, tablebases and puzzles</title>
+<meta name="description" content="Reset mobility, or r-mobility, gives chess players something to play for when nobody can mate: leave the opponent with as few legal moves as possible. Rules, endgame tablebases, puzzles and downloads.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="learn.css">
+<style>
+.hero { background: #17503d; color: #f4f7f4; } .hero a { color: inherit; text-underline-offset: 3px; } .hero :focus-visible, .hero a:focus-visible { outline-color: #f4f7f4; }
+.hero > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 28px 56px; align-items: center; max-width: 1060px; margin: 0 auto; padding: 48px 20px; }
+.hero h1 { font-size: 46px; line-height: 1.05; margin: 0 0 20px; text-wrap: balance; } .hero p { font-size: 18px; } .hero p:last-child { margin-bottom: 0; }
+.hero figcaption { color: inherit; font-size: 15px; margin-top: 10px; }
+main.home { max-width: 1060px; padding-top: 36px; }
+.menu { list-style: none; max-width: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.menu li { margin: 0; display: flex; } .menu a { flex: 1; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; }
+.menu li:first-child { grid-column: 1 / -1; } .menu a:hover { border-color: var(--accent); } .menu b { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 6px; color: var(--accent); } .menu a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) { .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero > div { gap: 28px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .hero h1 { font-size: 38px; } .hero p { font-size: 17px; } }
+@media (max-width: 680px) { .hero > div { grid-template-columns: minmax(0, 1fr); padding: 28px 16px; } .hero h1 { font-size: 36px; margin-bottom: 16px; } .hero figure { max-width: 400px; } }
+@media (max-width: 480px) { .menu { grid-template-columns: minmax(0, 1fr); gap: 10px; } main.home { padding-top: 20px; } }
+</style>
+</head>
+<body>
+<div id="pieces" hidden></div>
+<div class="hero"><div>
+<div>
+<h1>Reset mobility chess</h1>
+<p>Most games between strong chess engines end in a draw. Reset mobility gives both sides something to play for when nobody can mate: <strong>leave your opponent with as few legal moves as possible.</strong></p>
+<p>Mate is still the best result, and stalemate comes next. After that, the fewer moves the better, and with the same number, a check is better. A capture or a pawn move wipes out what was obtained before: that is the reset.</p>
+<p>It was invented by <strong>Aloril</strong> of the TCEC, the Top Chess Engine Championship. The full rules are on the TCEC wiki: <a href="https://wiki.chessdom.org/R-Mobility">R-Mobility</a>.</p>
+</div>
+<figure><svg class="still" viewBox="0 0 8 8" role="img" data-fen="5k2/5R2/r3P3/3K4/8/8/8/8 b" data-marks="e8 g8" data-label="White king d5, rook f7, pawn e6; black king f8, rook a6. The black king is in check and can only go to e8 or g8"></svg>
+<figcaption>Philidor's position is a famous draw. Here Black is in check and has only two legal moves, so White gets G2.0.</figcaption></figure>
+</div></div>
+<main class="home">
+<nav aria-label="Pages of the site"><ul class="menu">
+<li><a href="/learn"><b>How it works</b>The concept, with examples to play through, and why there is a reset.</a></li>
+<li><a href="/puzzles"><b>Puzzles</b>Eight short endgames to solve on the board.</a></li>
+<li><a href="/endgames"><b>Endgames</b>Two textbook draws, revisited: the famous defences are no longer the best.</a></li>
+<li><a href="/scoring"><b>Scoring</b>What it could change in computer and human chess, tested on engine games.</a></li>
+<li><a href="/tables"><b>Tablebases</b>Set up an endgame and see the best result, every move and the best line.</a></li>
+<li><a href="/making"><b>Making the tables</b>How the tablebases are generated, checked and stored.</a></li>
+<li><a href="/download/"><b>Download</b>The files of the tablebases, free to use and share.</a></li>
+</ul></nav>
+<footer>Tables and generator by <a href="https://github.com/windfishballad/rmobTB">windfishballad</a>. Text, tables and data © windfishballad, free to use and share under the <a href="https://github.com/windfishballad/rmobView/blob/main/LICENSE">MIT license</a>. Pieces by C. Burnett and others, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
+</main>
+<script src="learn.js"></script>
+</body>
+</html>

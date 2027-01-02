@@ -19,7 +19,7 @@ header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; p
 header nav { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 -9px; font-size: 15px; }
 header nav a { padding: 4px 9px; border-radius: 6px; } header nav a[aria-current] { background: var(--accent); color: var(--onAccent); text-decoration: none; }
 h1 { font-size: 18px; margin: 0; flex: 1; } h2 { font-size: 15px; margin: 0; }
-a { color: var(--accent); }
+a { color: var(--accent); } h1 a { color: inherit; text-decoration: none; } h1 a:hover { text-decoration: underline; }
 button, select, input { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
 button.on { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
@@ -59,7 +59,7 @@ footer { padding: 0 20px 20px; color: var(--soft); font-size: 13px; }
 </head>
 <body>
 <div id="pieces" hidden></div>
-<header><h1>Reset mobility tablebases</h1><nav aria-label="Pages of the site"><a href="https://wiki.chessdom.org/R-Mobility">Reset-Mobility</a><a href="/tables" aria-current="page">Tablebases</a><a href="/learn">How it works</a><a href="/scoring">Scoring</a><a href="/endgames">Endgames</a><a href="/puzzles">Puzzles</a><!--download--></nav></header>
+<header><h1><a href="/">Reset mobility</a> tablebases</h1><nav aria-label="Pages of the site"><a href="/tables" aria-current="page">Tablebases</a><a href="/learn">How it works</a><a href="/making">Making the tables</a><a href="/scoring">Scoring</a><a href="/endgames">Endgames</a><a href="/puzzles">Puzzles</a><!--download--></nav></header>
 <main>
   <section>
     <svg id="board" viewBox="0 0 8 8" role="img" aria-label="Chess board"></svg>

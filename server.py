@@ -21,10 +21,11 @@ import tables
 
 HERE = Path(__file__).resolve().parent
 PAGES = {
-    "/": ("tables.html", "text/html; charset=utf-8"),
+    "/": ("home.html", "text/html; charset=utf-8"),
     "/tables": ("tables.html", "text/html; charset=utf-8"),
     "/tables.js": ("tables.js", "text/javascript; charset=utf-8"),
     "/learn": ("learn.html", "text/html; charset=utf-8"),
+    "/making": ("making.html", "text/html; charset=utf-8"),
     "/endgames": ("endgames.html", "text/html; charset=utf-8"),
     "/puzzles": ("puzzles.html", "text/html; charset=utf-8"),
     "/scoring": ("scoring.html", "text/html; charset=utf-8"),
@@ -71,7 +72,7 @@ def visitor_of(address):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def reply(self, code, body, kind="application/json"):
+    def reply(self, code, body, kind="application/json", headers={}):
         if not isinstance(body, bytes):
             body = json.dumps(body, separators=(",", ":")).encode()
         self.send_response(code)
@@ -79,6 +80,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in headers.items():
+            self.send_header(name, value)
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
@@ -90,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "use localhost"})
 
         url = urlsplit(self.path)
+        if url.path == "/" and "fen=" in url.query:            # old links, when this was the page of the tablebases
+            return self.reply(301, b"", "text/plain", {"Location": "/tables?" + url.query})
         if url.path in PAGES:
             name, kind = PAGES[url.path]
             page = (HERE / name).read_bytes()

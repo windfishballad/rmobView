@@ -30,9 +30,9 @@
 
   let lines;
   try {
-    const [pieces, data] = await Promise.all([fetch("pieces.svg"), fetch("learn.json")]);
+    const [pieces, data] = await Promise.all([fetch("pieces.svg"), document.querySelector(".demo") && fetch("learn.json")]);
     document.getElementById("pieces").innerHTML = await pieces.text();
-    lines = await data.json();
+    lines = data && await data.json();
   } catch (e) {
     for (const d of document.querySelectorAll(".demo")) d.textContent = "The board could not be loaded. Reload the page to try again.";
     return;

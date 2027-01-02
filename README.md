@@ -10,6 +10,8 @@ Start it (it goes on if the SSH connection is lost):
 
 Then open http://localhost:8000. VS Code forwards the port. Without it, connect with `ssh -L 8000:localhost:8000 user@server`. Another port: `-p PORT`. Stop it with `tmux kill-session -t rmobview`.
 
+The first page, `home.html`, says what reset mobility is and leads to the others.
+
 ## Tablebases
 
 http://localhost:8000/tables shows what the reset mobility tablebases say about a position: the outcome with best play, the result of each move, the best line, and the statistics of each table with its longest positions.
@@ -21,7 +23,7 @@ http://localhost:8000/tables shows what the reset mobility tablebases say about 
 
 ### Explanations
 
-http://localhost:8000/learn explains reset mobility and how the tables are made, with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for. http://localhost:8000/endgames shows two famous endgames in the same way, with the same script and file, and http://localhost:8000/puzzles has positions where the reader plays the moves on the board (`data-puzzle`).
+http://localhost:8000/learn explains reset mobility, and http://localhost:8000/making how the tables are made, both with lines to play through. The lines are in `learn.json`, made from the tables by `python3 makelearn.py > learn.json`. It stops if a line is not the one its comments were written for. http://localhost:8000/endgames shows two famous endgames in the same way, with the same script and file, and http://localhost:8000/puzzles has positions where the reader plays the moves on the board (`data-puzzle`).
 
 ### Scoring chess with reset mobility
 
