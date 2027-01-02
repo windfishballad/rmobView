@@ -78,6 +78,7 @@
 <tr><td>Opponent</td><td>0</td><td>0.25</td><td>0.375</td><td>0.438</td><td>0.469</td><td>0.492</td><td>0.498</td></tr>
 </table></div>
 <p>It is a natural extension of the usual score: a mate is still worth 1 – 0, and a game where nobody got anywhere is still almost ½ – ½. It also extends an older proposal, to score a stalemate 0.75 – 0.25. The spirit is the same, but that proposal accomplishes much less, because stalemates are rare: they end only <span data-v="stale-fish">1.5%</span> of the mobFish games and <span data-v="stale-leela">1%</span> of the mobLa games above, although these engines play for them.</p>
+<p>There is one more benefit for tournaments. With so many different results instead of only 1, ½ and 0, <strong>exact ties are extremely unlikely</strong>, in Swiss tournaments, round robins and matches alike. Tie-breaks would hardly ever be needed.</p>
 
 <h3>The points follow the evaluation</h3>
 <p>An evaluation can be read as an expected score between 0 and 1: a win counts 1 and a draw 0.5. Leela gives it directly (its Q), and for Stockfish we use its own model of wins, draws and losses. These are the same games as above, grouped by the expected score of White in <em>normal</em> chess, with the average of the reset mobility points which White got:</p>
